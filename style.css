@@ -282,3 +282,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   background: rgba(255, 252, 244, .9);
   box-shadow: 0 3px 10px rgba(90, 60, 30, .15);
 }
+
+/* 인원이 많은 사다리 */
+#board { overflow-x: auto; }
+#board.many .label-row > * { font-size: .82rem; padding: 6px 2px; margin: 0 2px; }
+#game { max-width: 1240px; }

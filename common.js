@@ -1,6 +1,9 @@
 // ===== 공통 유틸 / 아이콘 / 결과 모달 / 폭죽 =====
 const COLORS = ['#7b1e2e', '#2f5d50', '#c08a2e', '#2c4a6e', '#8c4f7d',
-                '#b5543a', '#4f7a8c', '#6b7f3a', '#a0612b', '#5c4b8a'];
+                '#b5543a', '#4f7a8c', '#6b7f3a', '#a0612b', '#5c4b8a',
+                '#9c3d54', '#3e6b48', '#8a7a2f', '#355c7d', '#b06a8a',
+                '#8e3b2f', '#2f7f7a', '#7d8a3a', '#6e4b3a', '#4a3f7a'];
+const MAX_PLAYERS = 20;
 
 const $ = (id) => document.getElementById(id);
 const rand = (k) => Math.floor(Math.random() * k);

@@ -16,7 +16,7 @@
     <div class="card">
       <label class="row">
         <span>참가 인원</span>
-        <input id="count" type="number" min="2" max="10" value="4" />
+        <input id="count" type="number" min="2" max="20" value="4" />
       </label>
       <div class="cols">
         <div>
@@ -50,10 +50,10 @@
   <section id="game" class="screen">
     <h1><i data-icon="ladder"></i>사다리 타기</h1>
     <p class="hint">이름을 눌러 사다리를 타세요!</p>
-    <div id="board">
+    <div id="board"><div id="boardInner">
       <div id="topRow" class="label-row"></div>
       <canvas id="ladder"></canvas>
-      <div id="bottomRow" class="label-row"></div>
+      <div id="bottomRow" class="label-row"></div></div>
     </div>
     <div class="actions">
       <button id="allBtn" class="primary">전체 결과 보기</button>

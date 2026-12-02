@@ -1,7 +1,7 @@
 // ===== 룰렛 (당첨자 지정 + 칸 무작위 배치) =====
 const TAU = Math.PI * 2;
 const state = {
-  n: Math.min(12, Store.get('count', 4)),
+  n: Math.min(MAX_PLAYERS, Store.get('count', 4)),
   names: Store.get('names', []),
   winner: '',      // 지정된 당첨자(참가자 인덱스, 문자열) 또는 '' = 랜덤
   order: [],       // order[칸] = 그 칸의 참가자
@@ -14,7 +14,7 @@ const state = {
 // ---------- 설정 ----------
 function renderSetup() {
   let n = parseInt($('count').value, 10) || 2;
-  n = Math.max(2, Math.min(12, n));
+  n = Math.max(2, Math.min(MAX_PLAYERS, n));
   $('count').value = n;
   state.n = n;
   Store.set('count', n);
@@ -98,7 +98,7 @@ function draw() {
     ctx.save();
     ctx.rotate(a0 + s / 2);
     ctx.fillStyle = st.text;
-    const fs = Math.max(12, Math.min(22, r * 0.11, (r * s) / 3.2));
+    const fs = Math.max(10, Math.min(22, r * 0.11, r * s * 0.3));
     ctx.font = `bold ${fs}px "Gowun Batang", serif`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';

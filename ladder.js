@@ -66,7 +66,7 @@ function validateAssign() {
 
 function clampCount() {
   let n = parseInt($('count').value, 10) || 2;
-  n = Math.max(2, Math.min(10, n));
+  n = Math.max(2, Math.min(MAX_PLAYERS, n));
   $('count').value = n;
   state.n = n;
   Store.set('count', n);
@@ -90,7 +90,7 @@ function buildLadder(n, want) {
   const rows = [];
   const apply = (row) => row.forEach((g) => { [arr[g], arr[g + 1]] = [arr[g + 1], arr[g]]; });
 
-  const randomRows = n + 3 + rand(4);
+  const randomRows = Math.min(n, 10) + 3 + rand(4);
   for (let k = 0; k < randomRows; k++) {
     const row = [];
     for (let g = 0; g < n - 1; g++) {
@@ -185,6 +185,10 @@ const colorOfCol = (c) => COLORS[state.colPlayer[c]];
 
 function buildLabels() {
   const n = state.n;
+  // 인원이 많으면 보드를 넓히고(가로 스크롤) 사다리를 길게
+  $('boardInner').style.minWidth = `${n * 58}px`;
+  $('board').classList.toggle('many', n > 10);
+  canvas.style.height = `${420 + Math.max(0, n - 8) * 25}px`;
   const cols = `repeat(${n}, 1fr)`;
   const top = $('topRow'), bottom = $('bottomRow');
   top.style.gridTemplateColumns = cols;
