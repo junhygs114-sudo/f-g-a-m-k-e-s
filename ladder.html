@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사다리 타기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="back-link" href="index.html">← 게임 목록</a>
+
+  <!-- 설정 화면 -->
+  <section id="setup" class="screen active">
+    <h1><i data-icon="ladder"></i>사다리 타기</h1>
+
+    <div class="card">
+      <label class="row">
+        <span>참가 인원</span>
+        <input id="count" type="number" min="2" max="10" value="4" />
+      </label>
+      <div class="cols">
+        <div>
+          <h3>참가자</h3>
+          <div id="nameInputs" class="inputs"></div>
+        </div>
+        <div>
+          <h3>결과</h3>
+          <div id="resultInputs" class="inputs"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card secret">
+      <div class="secret-head">
+        <h3>🔒 결과 지정 <small>(참가자에게 보여주지 마세요)</small></h3>
+        <button id="toggleSecret" class="ghost">펼치기</button>
+      </div>
+      <div id="secretBody" class="hidden">
+        <p class="hint">각 참가자가 받을 결과를 정하세요. "랜덤"은 남은 결과 중 무작위로 배정됩니다.<br />
+          참가자 자리는 매번 무작위로 섞이지만 결과는 항상 지정한 대로 나옵니다.</p>
+        <div id="assignInputs" class="inputs"></div>
+        <p id="assignError" class="error"></p>
+      </div>
+    </div>
+
+    <button id="startBtn" class="primary big">사다리 만들기</button>
+  </section>
+
+  <!-- 게임 화면 -->
+  <section id="game" class="screen">
+    <h1><i data-icon="ladder"></i>사다리 타기</h1>
+    <p class="hint">이름을 눌러 사다리를 타세요!</p>
+    <div id="board">
+      <div id="topRow" class="label-row"></div>
+      <canvas id="ladder"></canvas>
+      <div id="bottomRow" class="label-row"></div>
+    </div>
+    <div class="actions">
+      <button id="allBtn" class="primary">전체 결과 보기</button>
+      <button id="reshuffleBtn">자리 섞고 다시 그리기</button>
+      <button id="tableBtn" class="hidden">결과표 보기</button>
+      <button id="backBtn" class="ghost">설정으로</button>
+    </div>
+  </section>
+
+  <script src="common.js"></script>
+  <script src="ladder.js"></script>
+</body>
+</html>

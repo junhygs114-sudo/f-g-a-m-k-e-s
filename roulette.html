@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>룰렛</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="back-link" href="index.html">← 게임 목록</a>
+
+  <!-- 설정 화면 -->
+  <section id="setup" class="screen active">
+    <h1><i data-icon="wheel"></i>룰렛</h1>
+
+    <div class="card">
+      <label class="row">
+        <span>참가 인원</span>
+        <input id="count" type="number" min="2" max="12" value="4" />
+      </label>
+      <h3>참가자</h3>
+      <div id="nameInputs" class="inputs grid2"></div>
+    </div>
+
+    <div class="card secret">
+      <div class="secret-head">
+        <h3>🔒 당첨자 지정 <small>(참가자에게 보여주지 마세요)</small></h3>
+        <button id="toggleSecret" class="ghost">펼치기</button>
+      </div>
+      <div id="secretBody" class="hidden">
+        <p class="hint">룰렛 칸의 배치는 매번 무작위로 섞이지만, 바늘은 항상 지정한 사람에게 멈춥니다.</p>
+        <div class="assign">
+          <span>당첨자</span>
+          <select id="winnerSelect"></select>
+        </div>
+      </div>
+    </div>
+
+    <button id="startBtn" class="primary big">룰렛 만들기</button>
+  </section>
+
+  <!-- 게임 화면 -->
+  <section id="game" class="screen">
+    <h1><i data-icon="wheel"></i>룰렛</h1>
+    <p class="hint">가운데 버튼을 눌러 룰렛을 돌리세요!</p>
+
+    <div id="wheelWrap">
+      <svg id="pointer" viewBox="0 0 40 52" aria-hidden="true">
+        <path d="M20 50 L4 12 A17 17 0 1 1 36 12 Z" fill="#7b1e2e" stroke="#f8f1e1" stroke-width="2.5"/>
+        <circle cx="20" cy="17" r="6" fill="#f1d18a"/>
+      </svg>
+      <canvas id="wheel"></canvas>
+      <button id="spinBtn">돌리기</button>
+    </div>
+
+    <div class="actions">
+      <button id="shuffleBtn">자리 섞기</button>
+      <button id="backBtn" class="ghost">설정으로</button>
+    </div>
+  </section>
+
+  <script src="common.js"></script>
+  <script src="roulette.js"></script>
+</body>
+</html>
