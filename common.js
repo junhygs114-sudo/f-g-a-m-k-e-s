@@ -29,11 +29,26 @@ const ICONS = {
   ladder: '<svg class="logo" viewBox="0 0 40 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M10 3 L7 45"/><path d="M30 3 L33 45"/><path d="M9.4 12 H30.6"/><path d="M8.8 21 H31.2"/><path d="M8.2 30 H31.8"/><path d="M7.6 39 H32.4"/></g></svg>',
   wheel: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="26" r="19"/><path d="M24 7 V45 M5 26 H43 M10.6 12.6 L37.4 39.4 M37.4 12.6 L10.6 39.4" stroke-width="2"/></g><circle cx="24" cy="26" r="5" fill="currentColor"/><path d="M18 1 H30 L24 10 Z" fill="currentColor"/></svg>',
   ticket: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12 H42 V20 a4 4 0 0 0 0 8 V36 H6 V28 a4 4 0 0 0 0-8 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M30 13 V35" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg>',
+  chess: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M14 42 H36 V38 H33 C32 31 31 27 33 23 C35 19 35 13 31 9 C27 5 20 5 16 9 L13 8 L14 12 L10 19 C9 21 10 23 12 23 L15 22 C17 22 19 21 21 19 C21 24 17 28 16 38 H14 Z"/><circle cx="22" cy="12" r="1.8" fill="#f8f1e1"/></svg>',
+  omok: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" opacity=".7"><path d="M6 10 H42 M6 20 H42 M6 30 H42 M6 40 H42 M10 6 V44 M20 6 V44 M30 6 V44 M40 6 V44"/></g><circle cx="20" cy="20" r="5.5" fill="currentColor"/><circle cx="30" cy="30" r="5.5" fill="currentColor"/><circle cx="30" cy="20" r="5.5" fill="#fffaf0" stroke="currentColor" stroke-width="1.8"/><circle cx="20" cy="30" r="5.5" fill="#fffaf0" stroke="currentColor" stroke-width="1.8"/></svg>',
 };
 document.querySelectorAll('[data-icon]').forEach((el) => { el.outerHTML = ICONS[el.dataset.icon] || ''; });
 
+// ---------- 선택 버튼 그룹 (<div class="seg" id="..."><button data-v="...">) ----------
+function bindSeg(id, onChange) {
+  const el = $(id);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    el.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    onChange?.(b.dataset.v);
+  });
+}
+const segValue = (id) => $(id).querySelector('button.on')?.dataset.v;
+
 // ---------- 결과 모달 ----------
-function showModal(title, bodyHtml) {
+// celebrate=false 이면 폭죽/팡파레 없이 (패배, 무승부 등)
+function showModal(title, bodyHtml, celebrate = true) {
   let modal = $('resultModal');
   if (!modal) {
     modal = document.createElement('div');
@@ -51,8 +66,12 @@ function showModal(title, bodyHtml) {
   // 애니메이션 재생을 위해 다시 붙이기
   const paper = modal.firstElementChild;
   paper.style.animation = 'none'; void paper.offsetWidth; paper.style.animation = '';
-  Sound.fanfare();
-  launchFireworks(4500);
+  if (celebrate) {
+    Sound.fanfare();
+    launchFireworks(4500);
+  } else {
+    Sound.sad();
+  }
 }
 
 // ---------- 폭죽 ----------
@@ -240,6 +259,48 @@ const Sound = {
     if (!this.enabled || !this.init()) return;
     const t = this.ctx.currentTime;
     this.tone(1100, t, 0.05, { type: 'triangle', vol: 0.15 });
+  },
+
+  // 바둑돌 "딱" (오목)
+  stone() {
+    if (!this.enabled || !this.init()) return;
+    const t = this.ctx.currentTime;
+    this.noise(t, 0.06, { vol: 0.35, type: 'bandpass', freq: 2600 });
+    this.tone(320, t, 0.08, { type: 'sine', vol: 0.25 });
+    this.tone(1800, t, 0.03, { type: 'triangle', vol: 0.06 });
+  },
+
+  // 나무 말 "톡" (체스)
+  move() {
+    if (!this.enabled || !this.init()) return;
+    const t = this.ctx.currentTime;
+    this.noise(t, 0.05, { vol: 0.22, type: 'bandpass', freq: 1300 });
+    this.tone(210, t, 0.09, { type: 'sine', vol: 0.3 });
+  },
+
+  capture() {
+    if (!this.enabled || !this.init()) return;
+    const t = this.ctx.currentTime;
+    this.noise(t, 0.05, { vol: 0.25, type: 'bandpass', freq: 1500 });
+    this.tone(240, t, 0.08, { type: 'sine', vol: 0.3 });
+    this.noise(t + 0.07, 0.06, { vol: 0.3, type: 'bandpass', freq: 1100 });
+    this.tone(170, t + 0.07, 0.1, { type: 'sine', vol: 0.32 });
+  },
+
+  check() {
+    if (!this.enabled || !this.init()) return;
+    const t = this.ctx.currentTime;
+    this.tone(NOTE('E5'), t, 0.12, { type: 'square', vol: 0.06, filter: 2000 });
+    this.tone(NOTE('A5'), t + 0.1, 0.18, { type: 'square', vol: 0.06, filter: 2000 });
+  },
+
+  // 패배/무승부용 아쉬운 소리
+  sad() {
+    if (!this.enabled || !this.init()) return;
+    this.stopBgm(0.1);
+    const t = this.ctx.currentTime + 0.05;
+    ['G4', 'F#4', 'F4', 'E4'].forEach((n, i) =>
+      this.tone(NOTE(n), t + i * 0.28, i === 3 ? 0.9 : 0.3, { type: 'triangle', vol: 0.16 }));
   },
 
   pop() {

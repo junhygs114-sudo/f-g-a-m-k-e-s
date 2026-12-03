@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오목</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="back-link" href="index.html">← 게임 목록</a>
+
+  <section id="setup" class="screen active">
+    <h1><i data-icon="omok"></i>오목</h1>
+    <div class="card">
+      <div class="opt-row">
+        <span>대전 방식</span>
+        <div class="seg" id="modeSeg">
+          <button data-v="ai" class="on">컴퓨터와</button>
+          <button data-v="pvp">2인 대전</button>
+        </div>
+      </div>
+      <div id="aiOpts">
+        <div class="opt-row">
+          <span>내 돌</span>
+          <div class="seg" id="colorSeg">
+            <button data-v="1" class="on">흑 (선공)</button>
+            <button data-v="2">백 (후공)</button>
+            <button data-v="r">랜덤</button>
+          </div>
+        </div>
+        <div class="opt-row">
+          <span>난이도</span>
+          <div class="seg" id="levelSeg">
+            <button data-v="easy">쉬움</button>
+            <button data-v="normal" class="on">보통</button>
+            <button data-v="hard">어려움</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">가로·세로·대각선으로 같은 색 돌 5개를 먼저 이으면 승리!</p>
+    </div>
+    <button id="startBtn" class="primary big">게임 시작</button>
+  </section>
+
+  <section id="game" class="screen">
+    <h1><i data-icon="omok"></i>오목</h1>
+    <div class="play-area">
+      <div id="omokWrap"><canvas id="omokBoard"></canvas></div>
+      <div class="side-panel">
+        <div id="status" class="status"></div>
+        <p class="hint" id="matchInfo"></p>
+        <div class="actions">
+          <button id="undoBtn">무르기</button>
+          <button id="restartBtn" class="primary">새 게임</button>
+          <button id="backBtn" class="ghost">설정으로</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="common.js"></script>
+  <script src="omok.js"></script>
+</body>
+</html>
