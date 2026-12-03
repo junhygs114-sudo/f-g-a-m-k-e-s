@@ -17,7 +17,7 @@ const isWord = (w) => /^[가-힣]{2,}$/.test(w);
 async function query(src, key, params) {
   const url = `${src.base}?${new URLSearchParams({ key, req_type: 'json', advanced: 'y', ...params })}`;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 6000);
+  const timer = setTimeout(() => ctrl.abort(), 9000);
   try {
     const r = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (fate-games)' } });
     const text = await r.text();
@@ -64,19 +64,21 @@ module.exports = async (req, res) => {
     if (action === 'start') {
       const chars = String(ch).split(',').filter((c) => /^[가-힣]$/.test(c)).slice(0, 2);
       const found = new Map();
-      for (const c of chars) {
-        for (const src of active) {
-          // 같은 글자라도 매번 다른 단어가 나오도록 무작위 페이지 → 없으면 첫 페이지
-          for (const page of [1 + Math.floor(Math.random() * 3), 1]) {
-            try {
-              const items = await query(src, src.key, { q: c, method: 'start', num: '100', start: String(page) });
-              const good = items.filter((i) => isWord(i.word) && i.word.startsWith(c) && isNoun(i));
-              good.forEach((i) => { if (!found.has(i.word)) found.set(i.word, i.def); });
-              if (good.length) break;
-            } catch (e) { break; }
-          }
+      // 사전 API가 느려서(100개에 약 9초) 40개씩, 글자별로 동시에 요청
+      // 결과가 가나다순이라 매번 다른 단어가 나오도록 무작위 페이지 → 비어 있으면 첫 페이지
+      const fetchChar = async (src, c) => {
+        const base = { q: c, method: 'start', num: '40', pos: '1', letter_s: '2' };
+        for (const page of [1 + Math.floor(Math.random() * 8), 1]) {
+          try {
+            const items = await query(src, src.key, { ...base, start: String(page) });
+            const good = items.filter((i) => isWord(i.word) && i.word.startsWith(c) && isNoun(i));
+            if (good.length) return good;
+          } catch (e) { return []; }
         }
-      }
+        return [];
+      };
+      const lists = await Promise.all(active.flatMap((src) => chars.map((c) => fetchChar(src, c))));
+      lists.flat().forEach((i) => { if (!found.has(i.word)) found.set(i.word, i.def); });
       res.setHeader('Cache-Control', 's-maxage=600');
       return res.json({ words: [...found].map(([w, def]) => ({ word: w, def })) });
     }

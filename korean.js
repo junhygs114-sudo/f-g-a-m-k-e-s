@@ -46,7 +46,7 @@ const Dict = {
   setStatus(s) { if (this.status !== s) { this.status = s; this.listeners.forEach((f) => f(s)); } },
 
   async api(params) {
-    const r = await withTimeout(fetch(`/api/dict?${new URLSearchParams(params)}`), 7000);
+    const r = await withTimeout(fetch(`/api/dict?${new URLSearchParams(params)}`), params.action === 'start' ? 22000 : 12000);
     if (!r.ok) throw new Error(`http ${r.status}`);
     return r.json();
   },
@@ -68,7 +68,10 @@ const Dict = {
         if (d.exists) return { exists: true, source: d.source, def: d.def };
         if (LOCAL_SET.has(word)) return { exists: true, source: '내장 단어장' };
         return { exists: false };
-      } catch { this.setStatus('offline'); }
+      } catch (e) {
+        // 키 없음(503)·서버 없음일 때만 미연결로 전환, 느린 응답은 이번만 건너뜀
+        if (/http 50[34]|http 404|Failed to fetch/.test(String(e.message))) this.setStatus('offline');
+      }
     }
     if (LOCAL_SET.has(word)) return { exists: true, source: '내장 단어장' };
     return strict ? { exists: false, offline: true } : { exists: true, lenient: true };
@@ -83,7 +86,7 @@ const Dict = {
         const d = await this.api({ action: 'start', ch: chars.join(',') });
         this.setStatus('online');
         d.words.forEach(({ word, def }) => map.set(word, def));
-      } catch { this.setStatus('offline'); }
+      } catch { /* 느린 응답 등 일시적 실패 → 내장 단어로 진행 */ }
     }
     return [...map].map(([word, def]) => ({ word, def }));
   },
