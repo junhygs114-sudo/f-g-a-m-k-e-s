@@ -488,3 +488,10 @@ h1 .tag {
 .bubble .pts { font-size: .9rem; color: #2f8a5a; margin-left: 4px; }
 .bubble.me .pts { color: #f1d18a; }
 .bubble .pts-detail { font-size: .72rem; opacity: .75; }
+
+/* 사전 출처 표시 */
+.credit { font-size: .7rem; color: inherit; opacity: .8; text-decoration: underline dotted; white-space: nowrap; }
+a.credit:hover { opacity: 1; }
+.bubble .def b { font-weight: bold; }
+.dict-credit { max-width: 620px; margin: 18px auto 30px; padding: 0 16px; text-align: center; font-size: .78rem; color: var(--muted); line-height: 1.6; }
+.dict-credit a { color: var(--burgundy); }

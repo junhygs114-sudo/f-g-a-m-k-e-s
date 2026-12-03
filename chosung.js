@@ -76,7 +76,7 @@ async function submit() {
     const session = state.session;
     const r = await Dict.check(w, true);
     if (session !== state.session) return;
-    if (r.exists) return finishQuestion(true, `다른 정답 인정! (‘${w}’)`);
+    if (r.exists) return finishQuestion(true, `다른 정답 인정! (‘${w}’${r.source ? ` · ${r.source.includes('사전') || r.source === '우리말샘' ? `출처: 국립국어원 「${r.source}」` : r.source}` : ''})`);
     state.locked = false;
     timer.resume();
     return wrong(r.offline ? '준비된 정답이 아니에요' : `‘${w}’은(는) 사전에 없어요`);

@@ -59,36 +59,38 @@ const Dict = {
   },
 
   // strict=false 이면 사전 서버가 없을 때 한글 단어를 관대하게 인정
+  // 반환: { exists, source, def, link, parts? }  — source/link 는 화면에 출처로 표시
   async check(word, strict = true) {
-    if (MEME_SET.has(word)) return { exists: true, source: '인터넷 밈' };
+    const local = () => (MEME_SET.has(word) ? { exists: true, source: '인터넷 밈 (자체 목록)' }
+      : LOCAL_SET.has(word) ? { exists: true, source: '내장 단어장' } : null);
     if (this.status !== 'offline') {
       try {
         const d = await this.api({ action: 'check', word });
         this.setStatus('online');
-        if (d.exists) return { exists: true, source: d.source, def: d.def };
-        if (LOCAL_SET.has(word)) return { exists: true, source: '내장 단어장' };
-        return { exists: false };
+        if (d.exists) return { exists: true, source: d.source, def: d.def, link: d.link, parts: d.parts };
+        return local() || { exists: false };
       } catch (e) {
         // 키 없음(503)·서버 없음일 때만 미연결로 전환, 느린 응답은 이번만 건너뜀
         if (/http 50[34]|http 404|Failed to fetch/.test(String(e.message))) this.setStatus('offline');
       }
     }
-    if (LOCAL_SET.has(word)) return { exists: true, source: '내장 단어장' };
-    return strict ? { exists: false, offline: true } : { exists: true, lenient: true };
+    return local() || (strict ? { exists: false, offline: true } : { exists: true, lenient: true });
   },
 
-  // 주어진 글자들로 시작하는 단어 목록 [{word, def}]
+  // 주어진 글자들로 시작하는 단어 목록 [{word, def, source, link}]
   async startWith(chars) {
     const map = new Map();
-    for (const w of LOCAL_SET) if (chars.some((c) => w.startsWith(c))) map.set(w, '');
+    for (const w of LOCAL_SET) {
+      if (chars.some((c) => w.startsWith(c))) map.set(w, { word: w, source: MEME_SET.has(w) ? '인터넷 밈 (자체 목록)' : '내장 단어장' });
+    }
     if (this.status !== 'offline') {
       try {
         const d = await this.api({ action: 'start', ch: chars.join(',') });
         this.setStatus('online');
-        d.words.forEach(({ word, def }) => map.set(word, def));
+        d.words.forEach((w) => map.set(w.word, w));
       } catch { /* 느린 응답 등 일시적 실패 → 내장 단어로 진행 */ }
     }
-    return [...map].map(([word, def]) => ({ word, def }));
+    return [...map.values()];
   },
 };
 
@@ -129,4 +131,26 @@ class Countdown {
   pause() { if (this.raf) { clearInterval(this.raf); this.raf = null; } }
   stop() { this.pause(); }
   get running() { return !!this.raf; }
+}
+
+// ---------- 사전 출처 표시 (국립국어원 CC BY-SA 2.0 KR) ----------
+const DICT_HOME = { '표준국어대사전': 'https://stdict.korean.go.kr', '우리말샘': 'https://opendict.korean.go.kr' };
+const cleanDef = (d) => String(d || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const safeUrl = (u) => (/^https:\/\/[a-z.]*korean\.go\.kr\//.test(u || '') ? u : '');
+
+function creditLink(source, link) {
+  if (!DICT_HOME[source]) return `<span class="credit">${escapeHtml(source || '')}</span>`;
+  const url = safeUrl(link) || DICT_HOME[source];
+  return `<a class="credit" href="${escapeHtml(url)}" target="_blank" rel="noopener">출처: 국립국어원 「${source}」</a>`;
+}
+
+// 뜻풀이(원문 그대로) + 출처 HTML
+function dictInfoHtml(info) {
+  if (!info) return '';
+  if (info.parts) {
+    return `<div class="src">합성어</div>` + info.parts.map((p) =>
+      `<div class="def"><b>${escapeHtml(p.word)}</b>: ${escapeHtml(cleanDef(p.def))} ${creditLink(p.source, p.link)}</div>`).join('');
+  }
+  const d = cleanDef(info.def);
+  return `${d ? `<div class="def">${escapeHtml(d)}</div>` : ''}${info.source ? `<div class="src">${creditLink(info.source, info.link)}</div>` : ''}`;
 }

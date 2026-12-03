@@ -104,7 +104,7 @@ function timeout(who, id) {
 }
 
 // 단어 인정 → 점수 계산 → 상대 차례
-function accept(who, word, def, source) {
+function accept(who, word, info) {
   const t = turnTimer.elapsed;
   const bonus = t <= 3 ? 2 : t <= 5 ? 1 : 0;
   const pts = word.length + bonus;
@@ -113,7 +113,7 @@ function accept(who, word, def, source) {
   state.used.add(word);
   state.last = word;
   updateScores(who, pts);
-  addBubble(who, word, def, source, pts, bonus, t);
+  addBubble(who, word, info, pts, bonus, t);
   startTurn(other(who));
 }
 
@@ -141,7 +141,7 @@ async function submit() {
   }
   Sound.ding();
   $('msg').textContent = r.lenient ? '(사전 미연결 — 검사 없이 인정)' : '';
-  accept('me', w, r.def, r.source);
+  accept('me', w, r.lenient ? null : r);
 }
 
 function reject(msg) {
@@ -170,7 +170,7 @@ async function aiTurn(id) {
 
   const pick = choose(usable);
   Sound.move();
-  accept('ai', pick.word, pick.def);
+  accept('ai', pick.word, pick);
 }
 
 function choose(cands) {
@@ -194,23 +194,20 @@ function choose(cands) {
 }
 
 // ---------- 화면 ----------
-const cleanDef = (d) => String(d || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 function appendChain(el) {
   $('chainBox').appendChild(el);
   $('chainBox').scrollTop = $('chainBox').scrollHeight;
 }
 
-function addBubble(who, word, def, source, pts, bonus, sec) {
+function addBubble(who, word, info, pts, bonus, sec) {
   const div = document.createElement('div');
   div.className = `bubble ${who}`;
-  const d = cleanDef(def);
   const bonusText = bonus ? ` · ⚡${bonus === 2 ? '3' : '5'}초 안 +${bonus}` : '';
   div.innerHTML = `<div class="who">${NAME[who]} · ${sec.toFixed(1)}초</div>
     <div class="word">${escapeHtml(word)} <span class="pts">+${pts}</span></div>
     <div class="pts-detail">글자 ${word.length}점${bonusText}</div>
-    ${d ? `<div class="def">${escapeHtml(d.length > 70 ? d.slice(0, 70) + '…' : d)}</div>` : ''}
-    ${source && source !== '표준국어대사전' ? `<div class="src">${escapeHtml(source)}</div>` : ''}`;
+    ${dictInfoHtml(info)}`;
   appendChain(div);
 }
 
