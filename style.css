@@ -287,3 +287,13 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #board { overflow-x: auto; }
 #board.many .label-row > * { font-size: .82rem; padding: 6px 2px; margin: 0 2px; }
 #game { max-width: 1240px; }
+
+/* 제목 옆 작은 태그 */
+h1 .tag {
+  font-size: .38em;
+  color: var(--burgundy);
+  letter-spacing: .02em;
+  margin-left: .5em;
+  vertical-align: middle;
+  opacity: .85;
+}
