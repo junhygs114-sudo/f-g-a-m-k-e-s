@@ -94,12 +94,17 @@ const Dict = {
 
 // ---------- 제한시간 타이머 ----------
 class Countdown {
-  constructor(bar, label) { this.bar = bar; this.label = label; this.raf = null; this.left = 0; }
+  constructor(bar, label, { tick = true, danger = 3000 } = {}) {
+    this.bar = bar; this.label = label; this.raf = null; this.left = 0; this.tick = tick; this.danger = danger;
+  }
 
   start(sec, onEnd) {
     this.total = sec * 1000;
     this.resume(this.total, onEnd);
   }
+
+  // 시작 후 지난 시간(초)
+  get elapsed() { return (this.total - this.left) / 1000; }
 
   resume(ms = this.left, onEnd = this.onEnd) {
     this.stop();
@@ -109,18 +114,19 @@ class Countdown {
     const loop = () => {
       this.left = Math.max(0, this.end - performance.now());
       this.bar.style.width = `${(this.left / this.total) * 100}%`;
-      this.bar.classList.toggle('danger', this.left < 3000);
+      this.bar.classList.toggle('danger', this.left < this.danger);
       const s = Math.ceil(this.left / 1000);
       this.label.textContent = `${s}초`;
-      if (s !== lastSec && s <= 3 && s > 0) Sound.tick();
+      if (this.tick && s !== lastSec && s <= 3 && s > 0) Sound.tick();
       lastSec = s;
-      if (this.left <= 0) { this.raf = null; this.onEnd?.(); return; }
-      this.raf = requestAnimationFrame(loop);
+      if (this.left <= 0) { this.stop(); this.onEnd?.(); }
     };
+    // rAF 대신 setInterval: 다른 탭에 가 있어도 시간이 계속 흐름
+    this.raf = setInterval(loop, 50);
     loop();
   }
 
-  pause() { if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; } }
+  pause() { if (this.raf) { clearInterval(this.raf); this.raf = null; } }
   stop() { this.pause(); }
   get running() { return !!this.raf; }
 }

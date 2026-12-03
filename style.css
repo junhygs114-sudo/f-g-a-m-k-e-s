@@ -462,3 +462,29 @@ h1 .tag {
 .reveal.right { color: #2f5d50; }
 .reveal.wrong { color: var(--burgundy); }
 @media (max-width: 560px) { .tile { width: 54px; height: 62px; font-size: 1.9rem; } }
+
+/* 끝말잇기 점수판 */
+.score-rules { background: rgba(123, 30, 46, .05); border-radius: 6px; padding: 4px 16px 8px; margin: 10px 0; }
+.score-rules h3 { margin: 8px 0 4px; font-size: 1rem; }
+.score-rules ul { margin: 0; padding-left: 20px; line-height: 1.8; }
+.scoreboard { display: grid; grid-template-columns: 90px 1fr 90px; gap: 12px; align-items: center; margin-bottom: 12px; }
+.scoreboard .side { position: relative; text-align: center; padding: 6px 4px; border-radius: 8px; }
+.scoreboard .side span { display: block; font-size: .8rem; opacity: .8; }
+.scoreboard .side b { font-size: 1.8rem; line-height: 1.1; }
+.scoreboard .side.me { background: var(--burgundy); color: var(--ivory); }
+.scoreboard .side.ai { background: #fff; border: 1.5px solid var(--paper-line); color: var(--ink); }
+.scoreboard .total { text-align: center; font-size: .8rem; color: var(--muted); }
+.scoreboard .total .time-wrap { margin: 4px 0 0; height: 18px; border-radius: 9px; }
+.total-bar { background: linear-gradient(90deg, #2f5d50, #4f7a8c); }
+.total-bar.danger { background: linear-gradient(90deg, var(--burgundy), #c0283c); animation: none; }
+.scoreboard .total .time-label { top: 1px; font-size: .78rem; }
+.score-pop { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); font-weight: bold; font-size: 1.1rem; animation: scorePop .9s ease-out forwards; pointer-events: none; }
+.score-pop.plus { color: #2f8a5a; }
+.score-pop.minus { color: #c0283c; }
+@keyframes scorePop { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -26px); } }
+.bubble.sys { align-self: center; background: rgba(192, 138, 46, .18); color: var(--ink); font-size: .9rem; border-radius: 20px; padding: 4px 14px; }
+.bubble.sys b { color: var(--burgundy); font-size: 1.1rem; }
+.bubble.note { align-self: center; background: transparent; color: #c0283c; font-weight: bold; font-size: .85rem; padding: 2px; }
+.bubble .pts { font-size: .9rem; color: #2f8a5a; margin-left: 4px; }
+.bubble.me .pts { color: #f1d18a; }
+.bubble .pts-detail { font-size: .72rem; opacity: .75; }

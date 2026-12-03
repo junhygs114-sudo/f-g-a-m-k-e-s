@@ -21,12 +21,22 @@
         </div>
       </div>
       <ul class="rules">
-        <li><b>쉬움</b> 20초 · 컴퓨터가 쉬운 단어 위주, 가끔 포기함</li>
-        <li><b>보통</b> 12초 · 평범한 컴퓨터</li>
-        <li><b>어려움</b> 7초 · 컴퓨터가 한방 단어(~늄, ~릇, ~녘 등)를 노림</li>
+        <li><b>쉬움</b> 컴퓨터가 느리고 짧은 단어 위주, 가끔 시간 초과</li>
+        <li><b>보통</b> 평범한 컴퓨터</li>
+        <li><b>어려움</b> 컴퓨터가 빠르고 긴 단어 + 한방 단어(~늄, ~릇, ~녘)를 노림</li>
       </ul>
-      <p class="hint">컴퓨터와 번갈아 단어를 잇습니다. 두 글자 이상 <b>명사</b>만 가능하고, 한 번 나온 단어는 다시 못 써요.<br />
-        두음법칙 허용 (예: 력 → 역, 라 → 나) · 사전에 있는 단어 + 유명한 인터넷 밈 인정</p>
+      <div class="score-rules">
+        <h3>📜 규칙</h3>
+        <ul>
+          <li>전체 게임 시간 <b>90초</b>, 한 차례당 <b>10초</b> (생각하는 동안에도 시간은 흘러요)</li>
+          <li>단어 점수: <b>글자 수 × 1점</b></li>
+          <li>빠른 답 보너스: <b>3초 안 +2점</b> · <b>5초 안 +1점</b></li>
+          <li>10초 안에 못 이으면 <b>−10점</b>, 새 제시어로 상대 차례</li>
+          <li>90초가 끝났을 때 <b>점수가 높은 쪽 승리!</b></li>
+        </ul>
+      </div>
+      <p class="hint">두 글자 이상 <b>명사</b>만 · 한 번 나온 단어 금지 · 두음법칙 허용 (력 → 역, 라 → 나)<br />
+        사전에 있는 단어 + 유명한 인터넷 밈 인정</p>
       <p class="dict-status" id="dictStatus"></p>
     </div>
     <button id="startBtn" class="primary big">게임 시작</button>
@@ -35,9 +45,13 @@
   <section id="game" class="screen">
     <h1><i data-icon="chain"></i>끝말잇기</h1>
     <div class="word-game">
-      <div class="word-top">
-        <span id="levelInfo"></span>
-        <span>이어간 단어 <b id="myCount">0</b>개</span>
+      <div class="scoreboard">
+        <div class="side me"><span>나</span><b id="scoreMe">0</b></div>
+        <div class="total">
+          <span>남은 게임 시간</span>
+          <div class="time-wrap total-wrap"><div id="totalBar" class="time-bar total-bar"></div><span id="totalLabel" class="time-label"></span></div>
+        </div>
+        <div class="side ai"><span>컴퓨터</span><b id="scoreAi">0</b></div>
       </div>
       <div id="chainBox" class="chain-box"></div>
       <div id="prompt" class="prompt"></div>
