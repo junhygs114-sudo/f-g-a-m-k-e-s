@@ -16,6 +16,10 @@ function escapeHtml(s) {
 }
 function fitArray(arr, n, fill = '') { while (arr.length < n) arr.push(fill); arr.length = n; return arr; }
 
+// ?fair 가 붙으면 "진짜 랜덤" 모드: 결과 지정 섹션을 숨기고 지정값을 무시
+const FAIR = new URLSearchParams(location.search).has('fair');
+if (FAIR) document.documentElement.classList.add('fair');
+
 // 게임 간에 참가자 이름 공유 (결과 지정은 저장하지 않음)
 const Store = {
   get(key, def) {

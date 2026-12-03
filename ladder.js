@@ -77,7 +77,7 @@ function resultOf(r) { return (state.results[r] || '').trim() || (r === 0 ? '당
 
 function buildTarget() {
   const n = state.n;
-  const target = state.assign.map((v) => (v === '' ? -1 : +v));
+  const target = state.assign.map((v) => (FAIR || v === '' ? -1 : +v)); // 진짜 랜덤 모드는 지정 무시
   const free = shuffle([...Array(n).keys()].filter((r) => !target.includes(r)));
   return target.map((t) => (t === -1 ? free.pop() : t));
 }

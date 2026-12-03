@@ -199,7 +199,7 @@ function reshuffle(animate = true) {
 
 // ---------- 화면 전환 ----------
 function startGame() {
-  state.winner = $('winnerSelect').value;
+  state.winner = FAIR ? '' : $('winnerSelect').value; // 진짜 랜덤 모드는 지정 무시
   state.angle = Math.random() * TAU;
   $('setup').classList.remove('active');
   $('game').classList.add('active');

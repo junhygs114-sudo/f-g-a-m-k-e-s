@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>랜덤 뽑기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="back-link" href="index.html">← 게임 목록</a>
+
+  <section class="screen active hub">
+    <h1>랜덤 뽑기</h1>
+    <p class="hint">누가 걸릴까? 뽑기 방식을 골라주세요.</p>
+
+    <h3 class="group-title">🎲 진짜 랜덤</h3>
+    <div class="game-grid">
+      <a class="game-card" href="ladder.html?fair">
+        <i data-icon="ladder"></i>
+        <h2>사다리 타기</h2>
+        <p>결과는 100% 운! 사다리를 따라 내려가 보세요.</p>
+      </a>
+      <a class="game-card" href="roulette.html?fair">
+        <i data-icon="wheel"></i>
+        <h2>룰렛</h2>
+        <p>공정하게 돌아가는 룰렛! 바늘이 멈추는 곳은?</p>
+      </a>
+    </div>
+
+    <h3 class="group-title">🔒 조작용</h3>
+    <div class="game-grid">
+      <a class="game-card rigged" href="ladder.html">
+        <i data-icon="ladder"></i>
+        <h2>사다리 타기<small class="tag">(조작용)</small></h2>
+        <p>결과를 미리 정해두고 진짜처럼 사다리를 탑니다.</p>
+      </a>
+      <a class="game-card rigged" href="roulette.html">
+        <i data-icon="wheel"></i>
+        <h2>룰렛<small class="tag">(조작용)</small></h2>
+        <p>칸은 매번 섞여도 바늘은 정해둔 사람에게 멈춥니다.</p>
+      </a>
+    </div>
+  </section>
+
+  <script src="common.js"></script>
+</body>
+</html>
