@@ -7,7 +7,7 @@
 // GET /api/dict?action=start&ch=가,나          → { words: [...] }  (해당 글자로 시작하는 명사)
 
 const SOURCES = [
-  { name: '표준국어대사전', base: 'https://stdict.korean.go.kr/api/search.do', env: 'STDICT_KEY' },
+  { name: '표준국어대사전', base: 'https://kdict.korean.go.kr/standard/api/search.do', env: 'STDICT_KEY' },
   { name: '우리말샘', base: 'https://opendict.korean.go.kr/api/search', env: 'OPENDICT_KEY' },
 ];
 
@@ -35,7 +35,8 @@ async function query(src, key, params) {
   }
 }
 
-const isNoun = (item) => item.pos.includes('명사');
+// '대명사', '의존 명사' 등은 제외하고 일반 명사만
+const isNoun = (item) => item.pos.split(',').map((p) => p.trim()).includes('명사');
 
 module.exports = async (req, res) => {
   const { action = '', word = '', ch = '' } = req.query || {};
