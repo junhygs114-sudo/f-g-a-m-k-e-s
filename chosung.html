@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>초성퀴즈</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="back-link" href="index.html">← 게임 목록</a>
+
+  <section id="setup" class="screen active">
+    <h1><i data-icon="chosung"></i>초성퀴즈</h1>
+    <div class="card">
+      <div class="opt-row">
+        <span>난이도</span>
+        <div class="seg" id="levelSeg">
+          <button data-v="easy">쉬움</button>
+          <button data-v="normal" class="on">보통</button>
+          <button data-v="hard">어려움</button>
+        </div>
+      </div>
+      <ul class="rules">
+        <li><b>쉬움</b> 문제당 25초 · 일상 단어</li>
+        <li><b>보통</b> 문제당 18초 · 조금 긴 단어 + 유명한 밈</li>
+        <li><b>어려움</b> 문제당 12초 · 사자성어, 어려운 단어, 고인물 밈</li>
+      </ul>
+      <p class="hint">총 10문제! 빨리 맞힐수록 점수가 높아요. 힌트를 쓰면 점수가 절반.<br />
+        초성과 글자 수가 같은 다른 사전 단어도 정답으로 인정해요.</p>
+      <p class="dict-status" id="dictStatus"></p>
+    </div>
+    <button id="startBtn" class="primary big">퀴즈 시작</button>
+  </section>
+
+  <section id="game" class="screen">
+    <h1><i data-icon="chosung"></i>초성퀴즈</h1>
+    <div class="word-game">
+      <div class="word-top">
+        <span>문제 <b id="qNum">1</b> / <span id="qTotal">10</span></span>
+        <span>점수 <b id="score">0</b></span>
+      </div>
+      <div class="quiz-card">
+        <span id="category" class="chip"></span>
+        <div id="tiles" class="tiles"></div>
+        <p id="reveal" class="reveal"></p>
+      </div>
+      <div class="time-wrap"><div id="timeBar" class="time-bar"></div><span id="timeLabel" class="time-label"></span></div>
+      <form id="answerForm" class="word-form" autocomplete="off">
+        <input id="answerInput" placeholder="정답 입력 후 Enter" maxlength="20" />
+        <button class="primary" type="submit">확인</button>
+      </form>
+      <p id="msg" class="msg"></p>
+      <div class="actions">
+        <button id="hintBtn">💡 힌트</button>
+        <button id="passBtn">패스</button>
+        <button id="backBtn" class="ghost">설정으로</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="common.js"></script>
+  <script src="words.js"></script>
+  <script src="korean.js"></script>
+  <script src="chosung.js"></script>
+</body>
+</html>

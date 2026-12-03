@@ -41,6 +41,8 @@ const ICONS = {
   ticket: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12 H42 V20 a4 4 0 0 0 0 8 V36 H6 V28 a4 4 0 0 0 0-8 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M30 13 V35" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg>',
   chess: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M14 42 H36 V38 H33 C32 31 31 27 33 23 C35 19 35 13 31 9 C27 5 20 5 16 9 L13 8 L14 12 L10 19 C9 21 10 23 12 23 L15 22 C17 22 19 21 21 19 C21 24 17 28 16 38 H14 Z"/><circle cx="22" cy="12" r="1.8" fill="#f8f1e1"/></svg>',
   omok: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" opacity=".7"><path d="M6 10 H42 M6 20 H42 M6 30 H42 M6 40 H42 M10 6 V44 M20 6 V44 M30 6 V44 M40 6 V44"/></g><circle cx="20" cy="20" r="5.5" fill="currentColor"/><circle cx="30" cy="30" r="5.5" fill="currentColor"/><circle cx="30" cy="20" r="5.5" fill="#fffaf0" stroke="currentColor" stroke-width="1.8"/><circle cx="20" cy="30" r="5.5" fill="#fffaf0" stroke="currentColor" stroke-width="1.8"/></svg>',
+  chain: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 9 h22 a4 4 0 0 1 4 4 v9 a4 4 0 0 1 -4 4 h-12 l-6 5 v-5 h-4 a4 4 0 0 1 -4 -4 v-9 a4 4 0 0 1 4 -4z" fill="currentColor"/><path d="M21 24 h20 a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-3 v5 l-6 -5 h-11 a4 4 0 0 1 -4 -4 v-8 a4 4 0 0 1 4 -4z" fill="#fffaf0" stroke="currentColor" stroke-width="2.4"/><path d="M11 17.5 h14 M27 32 h12" stroke-width="2.4" stroke-linecap="round" stroke="#fffaf0"/><path d="M27 32 h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  chosung: '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="7" width="42" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 16 h10 v14 M27 16 v14 h11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 document.querySelectorAll('[data-icon]').forEach((el) => { el.outerHTML = ICONS[el.dataset.icon] || ''; });
 
@@ -302,6 +304,22 @@ const Sound = {
     const t = this.ctx.currentTime;
     this.tone(NOTE('E5'), t, 0.12, { type: 'square', vol: 0.06, filter: 2000 });
     this.tone(NOTE('A5'), t + 0.1, 0.18, { type: 'square', vol: 0.06, filter: 2000 });
+  },
+
+  // 정답 "띵동"
+  ding() {
+    if (!this.enabled || !this.init()) return;
+    const t = this.ctx.currentTime;
+    this.tone(NOTE('E6'), t, 0.25, { type: 'sine', vol: 0.18 });
+    this.tone(NOTE('B6'), t + 0.09, 0.4, { type: 'sine', vol: 0.15 });
+  },
+
+  // 오답 "삐빅"
+  buzz() {
+    if (!this.enabled || !this.init()) return;
+    const t = this.ctx.currentTime;
+    this.tone(150, t, 0.12, { type: 'square', vol: 0.08, filter: 900 });
+    this.tone(120, t + 0.13, 0.2, { type: 'square', vol: 0.08, filter: 900 });
   },
 
   // 패배/무승부용 아쉬운 소리

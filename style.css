@@ -395,3 +395,70 @@ h1 .tag {
 .game-card h2 .tag { font-size: .55em; color: var(--burgundy); margin-left: .4em; opacity: .85; font-weight: normal; }
 .game-card.rigged { outline-style: dashed; }
 .winner-name.taunt { font-size: 1.8rem; word-break: keep-all; line-height: 1.35; }
+
+/* ---------- 말놀이 (끝말잇기 · 초성퀴즈) ---------- */
+.rules { margin: 6px 0 4px; padding-left: 20px; line-height: 1.8; color: var(--ink); }
+.dict-status { text-align: center; font-size: .9rem; margin: 8px 0 0; padding: 6px; border-radius: 4px; }
+.dict-status.online { color: #2f5d50; background: rgba(47, 93, 80, .08); }
+.dict-status.offline { color: var(--burgundy); background: rgba(123, 30, 46, .07); }
+.dict-status.unknown { color: var(--muted); }
+
+.word-game {
+  max-width: 620px; margin: 0 auto;
+  background: rgba(255, 252, 244, .75);
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  padding: 18px 20px;
+  box-shadow: 0 6px 18px rgba(90, 60, 30, .12);
+}
+.word-top { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 10px; }
+.word-top b { color: var(--burgundy); font-size: 1.1rem; }
+
+.chain-box {
+  height: 320px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border-radius: 6px;
+  background: rgba(239, 228, 204, .45);
+  border: 1px dashed var(--paper-line);
+}
+.bubble { max-width: 75%; padding: 8px 14px; border-radius: 14px; animation: rowIn .3s ease; }
+.bubble.ai { align-self: flex-start; background: #fff; border: 1px solid var(--paper-line); border-bottom-left-radius: 4px; }
+.bubble.me { align-self: flex-end; background: var(--burgundy); color: var(--ivory); border-bottom-right-radius: 4px; }
+.bubble .who { font-size: .72rem; opacity: .7; }
+.bubble .word { font-size: 1.35rem; font-weight: bold; letter-spacing: .04em; }
+.bubble .def { font-size: .78rem; opacity: .8; margin-top: 2px; line-height: 1.35; }
+.bubble .src { font-size: .7rem; opacity: .75; margin-top: 2px; font-style: italic; }
+
+.prompt { text-align: center; font-size: 1.1rem; margin: 14px 0 8px; min-height: 1.6em; }
+.prompt b { color: var(--burgundy); font-size: 1.25rem; }
+
+.time-wrap { position: relative; height: 14px; border-radius: 7px; background: rgba(123, 30, 46, .1); overflow: hidden; margin: 8px 0 12px; }
+.time-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #c08a2e, #d4a24c); border-radius: 7px; }
+.time-bar.danger { background: linear-gradient(90deg, var(--burgundy), #c0283c); animation: blink .5s infinite; }
+.time-label { position: absolute; right: 8px; top: -1px; font-size: .72rem; font-weight: bold; color: var(--ink); }
+
+.word-form { display: flex; gap: 8px; }
+.word-form input { flex: 1; font-size: 1.2rem; border: 2px solid var(--paper-line); border-radius: 6px; background: #fff; }
+.word-form input:focus { border-color: var(--burgundy); }
+.word-form input.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.msg { text-align: center; color: var(--burgundy); font-weight: bold; min-height: 1.4em; margin: 8px 0 0; }
+
+.quiz-card { text-align: center; padding: 22px 10px 10px; }
+.chip { display: inline-block; padding: 4px 14px; border-radius: 20px; background: rgba(123, 30, 46, .1); color: var(--burgundy); font-weight: bold; font-size: .9rem; }
+.tiles { display: flex; justify-content: center; gap: 10px; margin: 18px 0 10px; flex-wrap: wrap; }
+.tile {
+  width: 70px; height: 78px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.4rem; font-weight: bold; color: var(--burgundy);
+  background: #fffaf0; border: 2px solid var(--burgundy); border-radius: 8px;
+  box-shadow: 0 4px 0 var(--burgundy-dark);
+  animation: pop .4s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+.tile.hinted { background: #f1d18a; }
+.tile.right { background: #2f5d50; color: #fffaf0; border-color: #2f5d50; box-shadow: 0 4px 0 #1e3d34; }
+.tile.wrong { background: var(--burgundy); color: #fffaf0; }
+.reveal { font-weight: bold; font-size: 1.15rem; min-height: 1.5em; margin: 6px 0 0; }
+.reveal.right { color: #2f5d50; }
+.reveal.wrong { color: var(--burgundy); }
+@media (max-width: 560px) { .tile { width: 54px; height: 62px; font-size: 1.9rem; } }

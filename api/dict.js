@@ -1,0 +1,87 @@
+// Vercel 서버리스 함수: 국립국어원 사전 API 프록시
+// - API 키는 브라우저에 노출되지 않도록 서버 환경변수로만 사용합니다.
+//   STDICT_KEY   : 표준국어대사전 Open API 키 (https://stdict.korean.go.kr/openapi/openApiInfo.do)
+//   OPENDICT_KEY : (선택) 우리말샘 Open API 키 (https://opendict.korean.go.kr/service/openApiInfo) — 신조어가 더 많음
+//
+// GET /api/dict?action=check&word=사과        → { exists, source, def }
+// GET /api/dict?action=start&ch=가,나          → { words: [...] }  (해당 글자로 시작하는 명사)
+
+const SOURCES = [
+  { name: '표준국어대사전', base: 'https://stdict.korean.go.kr/api/search.do', env: 'STDICT_KEY' },
+  { name: '우리말샘', base: 'https://opendict.korean.go.kr/api/search', env: 'OPENDICT_KEY' },
+];
+
+const clean = (w) => String(w || '').replace(/[\^\-\s]/g, '');
+const isWord = (w) => /^[가-힣]{2,}$/.test(w);
+
+async function query(src, key, params) {
+  const url = `${src.base}?${new URLSearchParams({ key, req_type: 'json', advanced: 'y', ...params })}`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (fate-games)' } });
+    const text = await r.text();
+    let data;
+    try { data = JSON.parse(text); } catch { throw new Error('응답 형식 오류'); }
+    if (data.error) throw new Error(data.error.message || 'API 오류');
+    const items = data.channel?.item || [];
+    return items.map((it) => {
+      const senses = Array.isArray(it.sense) ? it.sense : it.sense ? [it.sense] : [];
+      const pos = it.pos || senses.map((s) => s.pos).filter(Boolean).join(',');
+      return { word: clean(it.word), pos: pos || '', def: senses[0]?.definition || '' };
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const isNoun = (item) => item.pos.includes('명사');
+
+module.exports = async (req, res) => {
+  const { action = '', word = '', ch = '' } = req.query || {};
+  const active = SOURCES.map((s) => ({ ...s, key: process.env[s.env] })).filter((s) => s.key);
+  if (!active.length) return res.status(503).json({ error: 'no-key' });
+
+  try {
+    if (action === 'check') {
+      const w = clean(word);
+      if (!isWord(w)) return res.json({ exists: false });
+      for (const src of active) {
+        try {
+          const items = await query(src, src.key, { q: w, method: 'exact', num: '20' });
+          const hit = items.find((i) => i.word === w && isNoun(i));
+          if (hit) {
+            res.setHeader('Cache-Control', 's-maxage=604800');
+            return res.json({ exists: true, source: src.name, def: hit.def });
+          }
+        } catch (e) { /* 다음 사전으로 */ }
+      }
+      res.setHeader('Cache-Control', 's-maxage=86400');
+      return res.json({ exists: false });
+    }
+
+    if (action === 'start') {
+      const chars = String(ch).split(',').filter((c) => /^[가-힣]$/.test(c)).slice(0, 2);
+      const found = new Map();
+      for (const c of chars) {
+        for (const src of active) {
+          // 같은 글자라도 매번 다른 단어가 나오도록 무작위 페이지 → 없으면 첫 페이지
+          for (const page of [1 + Math.floor(Math.random() * 3), 1]) {
+            try {
+              const items = await query(src, src.key, { q: c, method: 'start', num: '100', start: String(page) });
+              const good = items.filter((i) => isWord(i.word) && i.word.startsWith(c) && isNoun(i));
+              good.forEach((i) => { if (!found.has(i.word)) found.set(i.word, i.def); });
+              if (good.length) break;
+            } catch (e) { break; }
+          }
+        }
+      }
+      res.setHeader('Cache-Control', 's-maxage=600');
+      return res.json({ words: [...found].map(([w, def]) => ({ word: w, def })) });
+    }
+
+    return res.status(400).json({ error: 'bad-action' });
+  } catch (e) {
+    return res.status(502).json({ error: String(e.message || e) });
+  }
+};

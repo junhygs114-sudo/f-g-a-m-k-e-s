@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>끝말잇기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="back-link" href="index.html">← 게임 목록</a>
+
+  <section id="setup" class="screen active">
+    <h1><i data-icon="chain"></i>끝말잇기</h1>
+    <div class="card">
+      <div class="opt-row">
+        <span>난이도</span>
+        <div class="seg" id="levelSeg">
+          <button data-v="easy">쉬움</button>
+          <button data-v="normal" class="on">보통</button>
+          <button data-v="hard">어려움</button>
+        </div>
+      </div>
+      <ul class="rules">
+        <li><b>쉬움</b> 20초 · 컴퓨터가 쉬운 단어 위주, 가끔 포기함</li>
+        <li><b>보통</b> 12초 · 평범한 컴퓨터</li>
+        <li><b>어려움</b> 7초 · 컴퓨터가 한방 단어(~늄, ~릇, ~녘 등)를 노림</li>
+      </ul>
+      <p class="hint">컴퓨터와 번갈아 단어를 잇습니다. 두 글자 이상 <b>명사</b>만 가능하고, 한 번 나온 단어는 다시 못 써요.<br />
+        두음법칙 허용 (예: 력 → 역, 라 → 나) · 사전에 있는 단어 + 유명한 인터넷 밈 인정</p>
+      <p class="dict-status" id="dictStatus"></p>
+    </div>
+    <button id="startBtn" class="primary big">게임 시작</button>
+  </section>
+
+  <section id="game" class="screen">
+    <h1><i data-icon="chain"></i>끝말잇기</h1>
+    <div class="word-game">
+      <div class="word-top">
+        <span id="levelInfo"></span>
+        <span>이어간 단어 <b id="myCount">0</b>개</span>
+      </div>
+      <div id="chainBox" class="chain-box"></div>
+      <div id="prompt" class="prompt"></div>
+      <div class="time-wrap"><div id="timeBar" class="time-bar"></div><span id="timeLabel" class="time-label"></span></div>
+      <form id="wordForm" class="word-form" autocomplete="off">
+        <input id="wordInput" placeholder="단어 입력 후 Enter" maxlength="20" />
+        <button class="primary" type="submit">입력</button>
+      </form>
+      <p id="msg" class="msg"></p>
+      <div class="actions">
+        <button id="giveUpBtn" class="ghost">기권</button>
+        <button id="backBtn" class="ghost">설정으로</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="common.js"></script>
+  <script src="words.js"></script>
+  <script src="korean.js"></script>
+  <script src="wordchain.js"></script>
+</body>
+</html>
