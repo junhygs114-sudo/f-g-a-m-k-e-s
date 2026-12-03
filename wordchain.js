@@ -2,11 +2,12 @@
 // 규칙
 //  - 전체 90초, 한 차례 10초 (시간은 계속 흐름)
 //  - 단어 점수 = 글자 수, 3초 안 +2 / 5초 안 +1
-//  - 10초 안에 못 이으면 -10점 → 새 제시어로 상대 차례
+//  - 10초 안에 못 이으면 상대가 내 점수 10점을 가져감 (최저 -10점) → 새 제시어로 상대 차례
 //  - 90초 종료 시 점수 높은 쪽 승리
 const GAME_SEC = 90;
 const TURN_SEC = 10;
 const PENALTY = 10;
+const MIN_SCORE = -10;
 
 // 컴퓨터가 답하는 데 걸리는 시간(초)과 시간 초과 확률
 const LEVELS = {
@@ -87,12 +88,19 @@ function startTurn(who) {
 
 function timeout(who, id) {
   if (state.over || id !== state.turnId) return;
-  state.score[who] -= PENALTY;
-  updateScores(who, -PENALTY);
+  // 못 한 쪽 점수 10점을 상대가 가져감 (단, -10점 밑으로는 안 떨어짐)
+  const opp = other(who);
+  const loss = Math.max(0, Math.min(PENALTY, state.score[who] - MIN_SCORE));
+  state.score[who] -= loss;
+  state.score[opp] += loss;
+  updateScores(who, -loss);
+  updateScores(opp, loss);
   Sound.buzz();
-  addNote(`⏰ ${NAME[who]} 시간 초과 −${PENALTY}점`);
+  addNote(loss
+    ? `⏰ ${NAME[who]} 시간 초과! ${NAME[opp]}${josa(NAME[opp], '이', '가')} ${loss}점 뺏어감`
+    : `⏰ ${NAME[who]} 시간 초과! (이미 ${MIN_SCORE}점이라 더 못 뺏음)`);
   giveStartWord();
-  startTurn(other(who));
+  startTurn(opp);
 }
 
 // 단어 인정 → 점수 계산 → 상대 차례

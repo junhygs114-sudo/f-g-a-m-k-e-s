@@ -47,15 +47,36 @@ module.exports = async (req, res) => {
     if (action === 'check') {
       const w = clean(word);
       if (!isWord(w)) return res.json({ exists: false });
-      for (const src of active) {
-        try {
-          const items = await query(src, src.key, { q: w, method: 'exact', num: '20' });
-          const hit = items.find((i) => i.word === w && isNoun(i));
-          if (hit) {
-            res.setHeader('Cache-Control', 's-maxage=604800');
-            return res.json({ exists: true, source: src.name, def: hit.def });
-          }
-        } catch (e) { /* 다음 사전으로 */ }
+      const lookup = async (x) => {
+        for (const src of active) {
+          try {
+            const items = await query(src, src.key, { q: x, method: 'exact', num: '20' });
+            const hit = items.find((i) => i.word === x && isNoun(i));
+            if (hit) return { source: src.name, def: hit.def };
+          } catch (e) { /* 다음 사전으로 */ }
+        }
+        return null;
+      };
+
+      const hit = await lookup(w);
+      if (hit) {
+        res.setHeader('Cache-Control', 's-maxage=604800');
+        return res.json({ exists: true, ...hit });
+      }
+
+      // 합성 명사 인정: 두 글자 이상 명사 두 개를 붙인 말 (예: 자학 + 개그 = 자학개그)
+      if (w.length >= 4 && w.length <= 8) {
+        const splits = [];
+        for (let i = 2; i <= w.length - 2; i++) splits.push([w.slice(0, i), w.slice(i)]);
+        const results = await Promise.all(splits.map(async ([a, b]) => {
+          const [ha, hb] = await Promise.all([lookup(a), lookup(b)]);
+          return ha && hb ? { a, b, ha, hb } : null;
+        }));
+        const ok = results.find(Boolean);
+        if (ok) {
+          res.setHeader('Cache-Control', 's-maxage=604800');
+          return res.json({ exists: true, source: '합성어', def: `${ok.a}(${ok.ha.def}) + ${ok.b}(${ok.hb.def})` });
+        }
       }
       res.setHeader('Cache-Control', 's-maxage=86400');
       return res.json({ exists: false });
