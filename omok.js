@@ -181,6 +181,7 @@ function place(x, y) {
   const win = findWin(x, y);
   if (win) { state.winLine = win; endGame(c); draw(); return; }
   if (state.history.length === N * N) { endGame(0); draw(); return; }
+  if (noOneCanWin()) { endGame(0, '양쪽 모두 더 이상 5목을 만들 수 없습니다'); draw(); return; }
 
   state.turn = 3 - c;
   draw();
@@ -188,14 +189,38 @@ function place(x, y) {
   maybeAi();
 }
 
-function endGame(winner) {
+// 양쪽 모두 5목을 만들 수 있는 자리가 남아있지 않으면 조기 무승부
+// (상대 돌이 없는 5칸 창이 있고, 남은 빈칸 수 안에서 채울 수 있어야 가능성이 있음)
+function noOneCanWin() {
+  const empties = N * N - state.history.length;
+  const next = 3 - state.history[state.history.length - 1].c; // 다음에 둘 쪽
+  const movesLeft = { [next]: Math.ceil(empties / 2), [3 - next]: Math.floor(empties / 2) };
+  for (const color of [BLACK, WHITE]) {
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      for (const [dx, dy] of DIRS) {
+        const ex = x + 4 * dx, ey = y + 4 * dy;
+        if (!inside(ex, ey)) continue;
+        let need = 0, ok = true;
+        for (let k = 0; k < 5; k++) {
+          const v = state.board[y + k * dy][x + k * dx];
+          if (v === 0) need++;
+          else if (v !== color) { ok = false; break; }
+        }
+        if (ok && need <= movesLeft[color]) return false;
+      }
+    }
+  }
+  return true;
+}
+
+function endGame(winner, reason = '') {
   state.over = true;
   const s = $('status');
   s.classList.remove('thinking');
   $('undoBtn').disabled = false;
   let title, body, celebrate = true;
   if (winner === 0) {
-    title = '무승부'; body = '<p class="winner-name">비겼습니다</p>'; celebrate = false;
+    title = '무승부'; body = `<p class="winner-name">비겼습니다</p>${reason ? `<p class="hint">${reason}</p>` : ''}`; celebrate = false;
     s.textContent = '무승부';
   } else if (state.mode === 'ai' && winner !== state.human) {
     title = '😢 패배'; body = '<p class="winner-name">컴퓨터 승리</p><p class="hint">다시 도전해 보세요!</p>'; celebrate = false;
