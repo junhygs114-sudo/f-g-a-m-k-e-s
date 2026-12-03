@@ -394,3 +394,4 @@ h1 .tag {
 }
 .game-card h2 .tag { font-size: .55em; color: var(--burgundy); margin-left: .4em; opacity: .85; font-weight: normal; }
 .game-card.rigged { outline-style: dashed; }
+.winner-name.taunt { font-size: 1.8rem; word-break: keep-all; line-height: 1.35; }

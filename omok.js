@@ -223,12 +223,15 @@ function endGame(winner, reason = '') {
     title = '무승부'; body = `<p class="winner-name">비겼습니다</p>${reason ? `<p class="hint">${reason}</p>` : ''}`; celebrate = false;
     s.textContent = '무승부';
   } else if (state.mode === 'ai' && winner !== state.human) {
-    title = '😢 패배'; body = '<p class="winner-name">컴퓨터 승리</p><p class="hint">다시 도전해 보세요!</p>'; celebrate = false;
-    s.textContent = '컴퓨터 승리';
-  } else {
-    const who = state.mode === 'ai' ? '나' : STONE_NAME[winner];
+    title = '😢 패배'; body = `<p class="winner-name taunt">${TAUNT.aiWin}</p>`; celebrate = false;
+    s.textContent = '컴퓨터 승';
+  } else if (state.mode === 'ai') {
     title = '🎉 승리 🎉';
-    body = `<p class="winner-name">${who} 승리!</p><p class="hint">${STONE_NAME[winner]}돌 5목 완성</p>`;
+    body = `<p class="winner-name taunt">${TAUNT.humanWin}</p><p class="hint">${STONE_NAME[winner]}돌 5목 완성</p>`;
+    s.textContent = '내 승리!';
+  } else {
+    title = '🎉 승리 🎉';
+    body = `<p class="winner-name">${STONE_NAME[winner]} 승리!</p><p class="hint">${STONE_NAME[winner]}돌 5목 완성</p>`;
     s.textContent = `${STONE_NAME[winner]} 승리!`;
   }
   setTimeout(() => showModal(title, body, celebrate), 600);

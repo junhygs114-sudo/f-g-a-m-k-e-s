@@ -410,11 +410,14 @@ function checkEnd(chk) {
     celebrate = false;
   } else if (game.mode === 'ai' && winner !== game.human) {
     title = '😢 패배';
-    body = `<p class="winner-name">컴퓨터 승리</p><p class="hint">${reason} · 다시 도전해 보세요!</p>`;
+    body = `<p class="winner-name taunt">${TAUNT.aiWin}</p><p class="hint">${reason}</p>`;
     celebrate = false;
+  } else if (game.mode === 'ai') {
+    title = '🎉 체크메이트 🎉';
+    body = `<p class="winner-name taunt">${TAUNT.humanWin}</p><p class="hint">${COLOR_NAME[winner]} · ${game.sans.length}수</p>`;
   } else {
     title = '🎉 체크메이트 🎉';
-    body = `<p class="winner-name">${game.mode === 'ai' ? '나' : COLOR_NAME[winner]} 승리!</p><p class="hint">${COLOR_NAME[winner]} · ${game.sans.length}수</p>`;
+    body = `<p class="winner-name">${COLOR_NAME[winner]} 승리!</p><p class="hint">${COLOR_NAME[winner]} · ${game.sans.length}수</p>`;
   }
   setTimeout(() => showModal(title, body, celebrate), 700);
 }

@@ -20,6 +20,12 @@ function fitArray(arr, n, fill = '') { while (arr.length < n) arr.push(fill); ar
 const FAIR = new URLSearchParams(location.search).has('fair');
 if (FAIR) document.documentElement.classList.add('fair');
 
+// 컴퓨터 대전 결과 멘트
+const TAUNT = {
+  aiWin: '인간 EZ 줴줴이야~',
+  humanWin: '좀 치네? 뽀록 같은데 다시 ㄱ?',
+};
+
 // 게임 간에 참가자 이름 공유 (결과 지정은 저장하지 않음)
 const Store = {
   get(key, def) {
