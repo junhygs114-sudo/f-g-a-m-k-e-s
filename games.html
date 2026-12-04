@@ -1,44 +1,53 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="christmas">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>게임</title>
+  <title>게임 · MAISON DE JEU</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <a class="back-link" href="index.html">← 처음으로</a>
-
-  <section class="screen active hub">
+<body class="room-page play">
+  <section class="screen active room">
     <h1>게임</h1>
-    <p class="hint">한 판 붙어볼까? 게임을 골라주세요.</p>
+    <p class="room-lead">당신의 실력과 지혜를 시험하세요.</p>
 
-    <h3 class="group-title">♟ 보드게임</h3>
-    <div class="game-grid">
-      <a class="game-card" href="chess.html">
-        <i data-icon="chess"></i>
-        <h2>체스</h2>
-        <p>친구와 한 화면에서, 또는 컴퓨터와 한 판 승부!</p>
+    <div class="menu-grid five">
+      <a class="menu-card" href="chess.html">
+        <span class="menu-icon"><i data-icon="chess"></i></span>
+        <span class="menu-en">CHESS</span>
+        <span class="menu-title">체스</span>
+        <span class="menu-desc">2인 대전 · 컴퓨터 대전</span>
+        <span class="menu-btn">플레이 →</span>
       </a>
-      <a class="game-card" href="omok.html">
-        <i data-icon="omok"></i>
-        <h2>오목</h2>
-        <p>다섯 알을 먼저 잇는 사람이 승리! 2인 · 컴퓨터 대전</p>
+      <a class="menu-card" href="omok.html">
+        <span class="menu-icon"><i data-icon="omok"></i></span>
+        <span class="menu-en">GOMOKU</span>
+        <span class="menu-title">오목</span>
+        <span class="menu-desc">다섯 알을 먼저 잇는 사람이 승리</span>
+        <span class="menu-btn">플레이 →</span>
       </a>
-    </div>
-
-    <h3 class="group-title">💬 말놀이</h3>
-    <div class="game-grid">
-      <a class="game-card" href="wordchain.html">
-        <i data-icon="chain"></i>
-        <h2>끝말잇기</h2>
-        <p>컴퓨터랑 끝말잇기! 시간 안에 못 이으면 패배</p>
+      <a class="menu-card" href="wordchain.html">
+        <span class="menu-icon"><i data-icon="chain"></i></span>
+        <span class="menu-en">WORD CHAIN</span>
+        <span class="menu-title">끝말잇기</span>
+        <span class="menu-desc">90초 점수제 · 컴퓨터 대결</span>
+        <span class="menu-btn">플레이 →</span>
       </a>
-      <a class="game-card" href="chosung.html">
-        <i data-icon="chosung"></i>
-        <h2>초성퀴즈</h2>
-        <p>ㅊㅅㅋㅈ! 10문제 스피드 퀴즈</p>
+      <a class="menu-card" href="chosung.html">
+        <span class="menu-icon"><i data-icon="chosung"></i></span>
+        <span class="menu-en">INITIAL QUIZ</span>
+        <span class="menu-title">초성 퀴즈</span>
+        <span class="menu-desc">10문제 스피드 퀴즈</span>
+        <span class="menu-btn">플레이 →</span>
       </a>
+      <div class="menu-card soon" aria-disabled="true">
+        <span class="menu-badge">COMING SOON</span>
+        <span class="menu-icon"><i data-icon="mine"></i></span>
+        <span class="menu-en">MINESWEEPER</span>
+        <span class="menu-title">지뢰찾기</span>
+        <span class="menu-desc">준비 중입니다</span>
+        <span class="menu-btn">준비 중</span>
+      </div>
     </div>
   </section>
 

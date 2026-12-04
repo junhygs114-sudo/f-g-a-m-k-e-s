@@ -1,44 +1,66 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="christmas">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>랜덤 뽑기</title>
+  <title>랜덤 뽑기 · MAISON DE JEU</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <a class="back-link" href="index.html">← 처음으로</a>
-
-  <section class="screen active hub">
+<body class="room-page fate">
+  <section class="screen active room">
     <h1>랜덤 뽑기</h1>
-    <p class="hint">누가 걸릴까? 뽑기 방식을 골라주세요.</p>
+    <p class="room-lead">오늘의 선택을 운명에 맡겨보세요.</p>
 
-    <h3 class="group-title">🎲 진짜 랜덤</h3>
-    <div class="game-grid">
-      <a class="game-card" href="ladder.html?fair">
-        <i data-icon="ladder"></i>
-        <h2>사다리 타기</h2>
-        <p>ㄹㅇ 운임.</p>
-      </a>
-      <a class="game-card" href="roulette.html?fair">
-        <i data-icon="wheel"></i>
-        <h2>룰렛</h2>
-        <p>ㄹㅇ 운임.</p>
-      </a>
+    <div class="room-section">
+      <div class="section-head">
+        <span class="section-en">PURE CHANCE</span>
+        <h2>무작위 추첨</h2>
+        <p>결과는 100% 무작위로 정해집니다.</p>
+      </div>
+      <div class="menu-grid two">
+        <a class="menu-card fair" href="ladder.html?fair">
+          <span class="menu-badge">RANDOM</span>
+          <span class="menu-icon"><i data-icon="ladder"></i></span>
+          <span class="menu-en">LADDER</span>
+          <span class="menu-title">사다리 타기</span>
+          <span class="menu-desc">ㄹㅇ 운임.</span>
+          <span class="menu-btn">입장하기 →</span>
+        </a>
+        <a class="menu-card fair" href="roulette.html?fair">
+          <span class="menu-badge">RANDOM</span>
+          <span class="menu-icon"><i data-icon="wheel"></i></span>
+          <span class="menu-en">ROULETTE</span>
+          <span class="menu-title">룰렛</span>
+          <span class="menu-desc">ㄹㅇ 운임.</span>
+          <span class="menu-btn">입장하기 →</span>
+        </a>
+      </div>
     </div>
 
-    <h3 class="group-title">🔒 조작용</h3>
-    <div class="game-grid">
-      <a class="game-card rigged" href="ladder.html">
-        <i data-icon="ladder"></i>
-        <h2>사다리 타기<small class="tag">(조작용)</small></h2>
-        <p>조작 야르</p>
-      </a>
-      <a class="game-card rigged" href="roulette.html">
-        <i data-icon="wheel"></i>
-        <h2>룰렛<small class="tag">(조작용)</small></h2>
-        <p>ㅈㅈㅇㅇ</p>
-      </a>
+    <div class="room-section host">
+      <div class="section-head">
+        <span class="section-en">HOST'S DISCRETION</span>
+        <h2>진행자 연출용</h2>
+        <p class="host-note">🔒 <b>사전에 지정한 결과</b>로 진행되는 연출용 추첨입니다. 화면은 실제 추첨처럼 보이지만, 결과는 진행자가 설정 화면에서 미리 정합니다.</p>
+      </div>
+      <div class="menu-grid two">
+        <a class="menu-card rigged" href="ladder.html">
+          <span class="menu-badge">PRESET</span>
+          <span class="menu-icon"><i data-icon="ladder"></i></span>
+          <span class="menu-en">LADDER · HOST</span>
+          <span class="menu-title">사다리 타기<small class="tag">(조작용)</small></span>
+          <span class="menu-desc">조작 야르 · 결과 사전 지정</span>
+          <span class="menu-btn">입장하기 →</span>
+        </a>
+        <a class="menu-card rigged" href="roulette.html">
+          <span class="menu-badge">PRESET</span>
+          <span class="menu-icon"><i data-icon="wheel"></i></span>
+          <span class="menu-en">ROULETTE · HOST</span>
+          <span class="menu-title">룰렛<small class="tag">(조작용)</small></span>
+          <span class="menu-desc">ㅈㅈㅇㅇ · 당첨자 사전 지정</span>
+          <span class="menu-btn">입장하기 →</span>
+        </a>
+      </div>
     </div>
   </section>
 
