@@ -64,8 +64,22 @@ const ICONS = {
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.9 7.4.3-5.8 4.6 2 7.2L12 16.9 5.8 21l2-7.2L2 9.2l7.4-.3z" fill="currentColor"/></svg>',
   flake: '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 4L12 6l2.5-2M9.5 20l2.5-2 2.5 2M4 10.5l3 .2 1-2.8M20 13.5l-3-.2-1 2.8M4 13.5l3-.2 1 2.8M20 10.5l-3 .2-1-2.8"/></g></svg>',
   home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',
-  speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',};
+  speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  // 크리스마스 시즌 게임: 선물을 든 산타 (빈티지 일러스트)
+  santaGift: '<svg class="santa-art" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="#18392E"/><circle cx="100" cy="100" r="94" fill="none" stroke="#B49A60" stroke-width="2"/><circle cx="100" cy="100" r="87" fill="none" stroke="#B49A60" stroke-width=".9" stroke-dasharray="1.5 3.5"/><g fill="#B49A60"><path d="M12 2l2.6 6.9 7.4.3-5.8 4.6 2 7.2L12 16.9 5.8 21l2-7.2L2 9.2l7.4-.3z" transform="translate(34 44) scale(.55)"/><path d="M12 2l2.6 6.9 7.4.3-5.8 4.6 2 7.2L12 16.9 5.8 21l2-7.2L2 9.2l7.4-.3z" transform="translate(150 36) scale(.42)"/><path d="M12 2l2.6 6.9 7.4.3-5.8 4.6 2 7.2L12 16.9 5.8 21l2-7.2L2 9.2l7.4-.3z" transform="translate(156 112) scale(.32)"/><path d="M12 2l2.6 6.9 7.4.3-5.8 4.6 2 7.2L12 16.9 5.8 21l2-7.2L2 9.2l7.4-.3z" transform="translate(30 118) scale(.3)"/></g><ellipse cx="100" cy="172" rx="78" ry="11" fill="#F5EDDB" opacity=".9"/><path d="M60 172C60 136 72 112 100 108c28 4 40 28 40 64z" fill="#801C32"/><path d="M96 111h8l1 57h-10z" fill="#FFFAF0"/><path d="M62 146q38 6 76 0v9q-38 6-76 0z" fill="#1c1410"/><path d="M58 165q42 9 84 0v8q-42 9-84 0z" fill="#FFFAF0"/><path d="M68 118c-11 8-12 21-4 28l11-6c-4-6-3-13 1-17zM132 118c11 8 12 21 4 28l-11-6c4-6 3-13-1-17z" fill="#6a1528"/><rect x="76" y="124" width="48" height="34" rx="2" fill="#2f6a4c" stroke="#FFFAF0" stroke-width="1.2"/><rect x="73" y="117" width="54" height="11" rx="1.5" fill="#2f6a4c" stroke="#FFFAF0" stroke-width="1.2"/><path d="M96 117h8v41h-8zM76 138h48v6H76z" fill="#B49A60"/><path d="M100 117c-9-12-21-8-14 0zM100 117c9-12 21-8 14 0z" fill="none" stroke="#B49A60" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="117" r="3.4" fill="#B49A60"/><circle cx="75" cy="141" r="6.5" fill="#254936" stroke="#B49A60" stroke-width=".9"/><circle cx="125" cy="141" r="6.5" fill="#254936" stroke="#B49A60" stroke-width=".9"/><circle cx="100" cy="79" r="17" fill="#f0c8a4"/><circle cx="89" cy="83" r="4" fill="#e39a8a" opacity=".6"/><circle cx="111" cy="83" r="4" fill="#e39a8a" opacity=".6"/><circle cx="93" cy="76" r="1.8" fill="#2a1a12"/><circle cx="107" cy="76" r="1.8" fill="#2a1a12"/><path d="M80 81c-2 24 10 36 20 38 10-2 22-14 20-38-6 8-14 10-20 9-6 1-14-1-20-9z" fill="#FFFAF0" stroke="#e2d6bd" stroke-width="1"/><path d="M100 87c-5-4-13-2-15 3 5-1 10 0 15 0s10-1 15 0c-2-5-10-7-15-3z" fill="#FFFAF0" stroke="#ddd0b4" stroke-width=".8"/><circle cx="100" cy="83" r="3.2" fill="#d98a7a"/><path d="M82 67c2-20 22-30 40-22 10 5 16 14 18 26l-7 2c-3-10-9-15-15-15 2 3 2 6 1 9z" fill="#801C32"/><rect x="78" y="62" width="44" height="11" rx="5.5" fill="#FFFAF0"/><circle cx="137" cy="75" r="6" fill="#FFFAF0"/></svg>',};
 document.querySelectorAll('[data-icon]').forEach((el) => { el.outerHTML = ICONS[el.dataset.icon] || ''; });
+
+// ---------- 시즌 한정 게임 ----------
+// 시즌이 끝나면 show 를 false 로 바꾸거나, until 날짜가 지나면 게임 메뉴에서 자동으로 숨겨집니다.
+// (게임 파일과 localStorage 사용자 기록은 삭제하지 않음)
+const SEASON_GAMES = {
+  santaGift: { show: true, until: '2027-01-31T23:59:59+09:00' },
+};
+function seasonGameVisible(id) {
+  const s = SEASON_GAMES[id];
+  return !!s && s.show !== false && (!s.until || Date.now() <= Date.parse(s.until));
+}
+document.querySelectorAll('[data-season-game]').forEach((el) => { el.hidden = !seasonGameVisible(el.dataset.seasonGame); });
 
 // ---------- 선택 버튼 그룹 (<div class="seg" id="..."><button data-v="...">) ----------
 function bindSeg(id, onChange) {
@@ -921,7 +935,7 @@ function applyTheme(t) {
 }
 
 // ---------- 셸 (index.html): 페이지를 iframe 으로 띄우고 음악은 여기서 계속 재생 ----------
-const SHELL_PAGES = /^(home|draw|games|ladder|roulette|chess|omok|wordchain|chosung)\.html(\?[\w=&%.-]*)?$/;
+const SHELL_PAGES = /^(home|draw|games|ladder|roulette|chess|omok|wordchain|chosung|santa)\.html(\?[\w=&%.-]*)?$/;
 
 function setupShellHost() {
   const stage = document.getElementById('stage');

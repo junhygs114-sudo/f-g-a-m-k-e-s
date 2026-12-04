@@ -12,6 +12,30 @@
     <h1>게임</h1>
     <p class="room-lead">당신의 실력과 지혜를 시험하세요.</p>
 
+    <!-- 크리스마스 시즌 게임: 시즌 종료 시 common.js 의 SEASON_GAMES 설정으로 숨김 (게임 파일·기록은 유지) -->
+    <section class="room-section season-games" data-season-game="santaGift" aria-labelledby="seasonHead">
+      <div class="section-head">
+        <span class="section-en season-en">CHRISTMAS SPECIAL <span class="season-year">2026</span></span>
+        <h2 id="seasonHead">크리스마스 시즌 게임</h2>
+      </div>
+      <a class="season-card" href="santa.html">
+        <span class="season-art"><i data-icon="santaGift"></i></span>
+        <span class="season-body">
+          <span class="season-badge">SEASON LIMITED · 2026</span>
+          <span class="season-title">산타의 선물 배송기</span>
+          <span class="season-en-name">Santa's Gift Delivery</span>
+          <span class="season-catch">루돌프와 눈덩이를 피해 배송을 완료하세요.</span>
+          <span class="season-meta">원형 경기장 회피 아케이드 · 선물 5개 배송 · 최단 기록 도전</span>
+          <span class="season-btn">게임 시작하기 →</span>
+        </span>
+      </a>
+    </section>
+
+    <section class="room-section classic-games" aria-labelledby="classicHead">
+      <div class="section-head">
+        <span class="section-en">CLASSIC GAMES</span>
+        <h2 id="classicHead">클래식 게임</h2>
+      </div>
     <div class="menu-grid five">
       <a class="menu-card" href="chess.html">
         <span class="menu-icon"><i data-icon="chess"></i></span>
@@ -50,6 +74,7 @@
         <span class="menu-btn">준비 중</span>
       </div>
     </div>
+    </section>
   </section>
 
   <script src="common.js"></script>

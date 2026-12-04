@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="christmas">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>산타의 선물 배송기 · MAISON DE JEU</title>
+  <meta name="description" content="MAISON DE JEU 크리스마스 시즌 한정 게임 — 산타의 선물 배송기. 루돌프와 눈덩이를 피해 배송을 완료하세요." />
+  <script>/* 셸(index.html) 안에서 열기: 배경음악이 페이지 이동 중에도 끊기지 않도록 */ if (window.top === window && !/[?&]solo\b/.test(location.search)) location.replace('index.html' + (/home\.html$/.test(location.pathname) ? '' : '#' + location.pathname.split('/').pop() + location.search));</script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="santa.css" />
+</head>
+<body class="santa-page">
+  <a class="back-link" href="games.html">← 게임 메뉴</a>
+
+  <main class="screen active santa-app" id="santaApp" data-state="title">
+    <header class="sg-head">
+      <p class="sg-season"><i data-icon="star"></i>CHRISTMAS SPECIAL · 2026<i data-icon="star"></i></p>
+      <h1 class="sg-title">산타의 선물 배송기</h1>
+      <p class="sg-sub"><span class="sg-en">Santa's Gift Delivery</span><span class="sg-dot" aria-hidden="true">·</span><span>루돌프와 눈덩이를 피해 배송을 완료하세요.</span></p>
+    </header>
+
+    <!-- ===== 시작 화면 ===== -->
+    <section class="sg-title-card" id="titleCard" aria-labelledby="tcTitle">
+      <div class="tc-inner">
+        <p class="tc-presents">MAISON DE JEU PRESENTS</p>
+        <div class="tc-art" aria-hidden="true"><i data-icon="santaGift"></i></div>
+        <h2 class="tc-title" id="tcTitle">산타의 선물 배송기</h2>
+        <p class="tc-en">SANTA'S GIFT DELIVERY</p>
+        <p class="tc-catch">루돌프와 눈덩이를 피해 배송을 완료하세요.</p>
+        <div class="tc-actions">
+          <button class="primary" id="startBtn" type="button">배송 시작</button>
+          <button id="howBtn" type="button">게임 방법</button>
+        </div>
+        <div class="tc-record">
+          <span class="tc-record-label">개인 최단 배송 기록</span>
+          <b id="recBest" class="tc-record-value">기록 없음</b>
+          <dl class="tc-stats">
+            <div><dt>최고 배송</dt><dd id="recMax">0 / 5</dd></div>
+            <div><dt>플레이</dt><dd id="recPlays">0회</dd></div>
+            <div><dt>클리어</dt><dd id="recClears">0회</dd></div>
+          </dl>
+        </div>
+        <label class="switch tc-bgm"><input type="checkbox" id="bgmToggle" /><span class="track"></span><span>오르골 배경음<small>사이트 효과음 설정이 켜져 있을 때 재생돼요</small></span></label>
+        <a class="tc-back" href="games.html">← 게임 메뉴로 돌아가기</a>
+        <p class="tc-foot">CHRISTMAS SPECIAL · 2026</p>
+      </div>
+    </section>
+
+    <!-- ===== 플레이 화면 ===== -->
+    <section class="sg-play" id="playView" aria-label="게임 화면">
+      <div class="sg-hud" id="hud">
+        <div class="hud-left">
+          <span class="hud-label">DELIVERY</span>
+          <span class="hud-gifts" id="hudGifts" aria-hidden="true"></span>
+          <b class="hud-count" id="hudCount" aria-live="polite">0 / 5</b>
+        </div>
+        <div class="hud-right">
+          <span class="hud-hearts" id="hudHearts" role="img" aria-label="남은 목숨"></span>
+          <span class="hud-speed" title="현재 눈덩이 속도 배율"><small>SNOW</small><b id="hudSpeed">×1.00</b></span>
+          <span class="hud-carry" id="hudCarry">선물 없음</span>
+        </div>
+      </div>
+
+      <div class="sg-arena-wrap" id="arenaWrap">
+        <canvas id="arena" aria-label="원형 경기장"></canvas>
+        <div class="sg-countdown hidden" id="countdown" aria-live="assertive"></div>
+        <div class="sg-pause hidden" id="pauseCard" role="dialog" aria-label="일시정지">
+          <p class="sg-pause-en">PAUSED</p>
+          <p class="sg-pause-title">일시정지</p>
+          <button class="primary" id="resumeBtn" type="button">계속하기</button>
+          <button id="restartBtn" type="button">처음부터 다시</button>
+          <a class="sg-link" href="games.html">게임 메뉴로</a>
+        </div>
+      </div>
+
+      <div class="sg-below" id="belowArena">
+        <div class="sg-mission" id="mission" aria-live="polite">
+          <b id="missionText">첫 번째 선물을 기다리세요!</b>
+          <span id="missionSub"></span>
+        </div>
+        <p class="sg-controls" id="controlsHint">
+          <span class="ctl-desk"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동 · <kbd>ESC</kbd> 일시정지</span>
+          <span class="ctl-touch">조이스틱 또는 경기장을 드래그해서 이동 · 우측 상단 버튼으로 일시정지</span>
+        </p>
+        <div class="sg-joy" id="joy" aria-hidden="true"><div class="sg-joy-knob" id="joyKnob"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="home-foot sg-foot">
+    <div class="gold-rule" aria-hidden="true"><span></span><i data-icon="star"></i><span></span></div>
+    <div class="holly" aria-hidden="true"><i data-icon="holly"></i></div>
+    <p class="merry">Merry Christmas</p>
+    <p class="date">DECEMBER · 2026</p>
+  </footer>
+
+  <!-- 게임 방법 -->
+  <div class="sg-modal hidden" id="howModal" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="sg-paper">
+      <p class="sg-modal-en">HOW TO PLAY</p>
+      <h2 id="howTitle">게임 방법</h2>
+      <ol class="sg-how">
+        <li><canvas data-legend="santa"></canvas><div><b>산타 이동</b>방향키 또는 WASD (모바일은 조이스틱). 원형 경기장 안에서만 움직여요.</div></li>
+        <li><canvas data-legend="gift"></canvas><div><b>선물 획득</b>5초에 첫 선물이 나타나요. 획득하면 <em>목숨이 2개</em>가 됩니다.</div></li>
+        <li><canvas data-legend="house"></canvas><div><b>선물 배송</b>선물을 5초 동안 지키면 반대편에 집이 나타나요. 집에 닿으면 배송 완료!</div></li>
+        <li><canvas data-legend="snow"></canvas><div><b>눈덩이</b>발사 순간의 산타 위치로 곧게 날아와요. 배송할 때마다 1.1배 빨라져요.</div></li>
+        <li><canvas data-legend="rudolph"></canvas><div><b>흑화 루돌프</b>붉은 경고선을 따라 두 번 돌진한 뒤 사라져요. 경고선 밖으로 피하세요.</div></li>
+      </ol>
+      <p class="sg-how-note">5초마다 특수 공격이 오며, 테두리의 <span class="warn-mark"></span> 표시로 미리 알려줘요.<br />선물 <b>5개</b>를 배송하면 클리어! 가장 빠른 배송 시간이 기록돼요.</p>
+      <button class="primary" type="button" data-close data-autofocus>확인</button>
+    </div>
+  </div>
+
+  <!-- 배송 실패 -->
+  <div class="sg-modal hidden" id="failModal" role="dialog" aria-modal="true" aria-labelledby="failTitle">
+    <div class="sg-paper">
+      <h2 id="failTitle">배송 실패</h2>
+      <div id="failBody"></div>
+      <div class="sg-modal-actions">
+        <button class="primary" type="button" data-action="retry" data-autofocus>다시 도전</button>
+        <a class="sg-btn-link" href="games.html">게임 메뉴로 돌아가기</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 최종 클리어 -->
+  <div class="sg-modal hidden" id="clearModal" role="dialog" aria-modal="true" aria-label="전량 배송 완료">
+    <div class="sg-paper sg-clear">
+      <div class="sg-stars" id="clearStars" aria-hidden="true"></div>
+      <div class="sg-clear-holly" aria-hidden="true"><i data-icon="holly"></i></div>
+      <div id="clearBody"></div>
+      <div class="sg-modal-actions">
+        <button class="primary" type="button" data-action="retry" data-autofocus>다시 도전</button>
+        <a class="sg-btn-link" href="games.html">게임 메뉴로 돌아가기</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="santa-core.js"></script>
+  <script src="santa.js"></script>
+</body>
+</html>
