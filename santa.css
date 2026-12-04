@@ -90,6 +90,7 @@ body.santa-active { overscroll-behavior: none; }
 .hh { display: inline-block; width: 19px; height: 18px; line-height: 0; }
 .hh svg { width: 100%; height: 100%; fill: transparent; stroke: rgba(128, 110, 88, .5); stroke-width: 1.8; transition: fill .25s, stroke .25s; }
 .hh.on svg { fill: var(--burgundy); stroke: var(--burgundy-dark); }
+.hh.shield.on svg { stroke: var(--gold); stroke-width: 2.2; }   /* 두 번째 하트 = 선물 보호막 */
 .hud-speed { display: inline-flex; align-items: baseline; gap: 4px; }
 .hud-speed small { font-family: var(--font-display); font-weight: 700; letter-spacing: .16em; font-size: 11px; color: var(--muted); }
 .hud-speed b { font-family: var(--font-display); font-size: 1.1rem; color: var(--forest); font-variant-numeric: tabular-nums; }
@@ -117,18 +118,6 @@ body.santa-active { overscroll-behavior: none; }
 @keyframes countPop { 0% { transform: scale(1.5); opacity: 0; } 20% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(.85); opacity: 0; } }
 @keyframes countGo { 0% { transform: scale(.8); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
 
-.sg-pause {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: min(250px, 80%); padding: 22px 22px 16px;
-  display: flex; flex-direction: column; align-items: stretch; gap: 9px; text-align: center;
-  background: var(--card); border: 1px solid var(--gold); outline: 1.5px solid var(--burgundy); outline-offset: -7px;
-  border-radius: 3px; box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
-}
-.sg-pause-en { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: .4em; padding-left: .4em; font-size: 12px; color: var(--gold); }
-.sg-pause-title { margin: -4px 0 6px; font-size: 1.35rem; font-weight: 700; color: var(--burgundy); }
-.sg-link { color: var(--muted); font-size: .9rem; text-decoration: none; padding: 4px; }
-.sg-link:hover { color: var(--burgundy); text-decoration: underline; }
-
 .sg-below { display: flex; flex-direction: column; align-items: center; }
 .sg-mission {
   position: relative; width: min(100%, 520px); min-height: 58px;
@@ -141,6 +130,7 @@ body.santa-active { overscroll-behavior: none; }
 .sg-mission b { font-size: 1.12rem; color: var(--deep-green); letter-spacing: .03em; }
 .sg-mission b em { font-style: normal; font-family: var(--font-display); font-size: 1.15em; color: var(--burgundy); font-variant-numeric: tabular-nums; margin-left: .2em; }
 .sg-mission span { font-size: .82rem; color: var(--muted); min-height: 1.2em; }
+.sg-mission span em { font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 1.2em; color: var(--burgundy); font-variant-numeric: tabular-nums; }
 .sg-mission[data-tone="good"] { border-color: var(--forest); }
 .sg-mission[data-tone="good"] b { color: var(--forest); }
 .sg-mission[data-tone="bad"] { border-color: var(--burgundy); }
@@ -169,20 +159,6 @@ body.santa-touch .sg-joy {
 }
 
 .sg-foot { margin: 14px auto 0; padding-bottom: 26px; position: relative; z-index: 1; }
-
-/* 상단 일시정지 버튼 */
-.sg-pause-btn {
-  width: 46px; height: 46px; padding: 0; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--card); color: var(--burgundy); border: 1px solid var(--gold);
-  box-shadow: 0 4px 12px rgba(70, 45, 20, .14);
-}
-.sg-pause-btn svg { width: 20px; height: 20px; fill: currentColor; }
-.sg-pause-btn .play { display: none; }
-.sg-pause-btn.on .play { display: inline; }
-.sg-pause-btn.on .bars { display: none; }
-.sg-pause-btn:disabled { opacity: .38; cursor: default; }
-.sg-pause-btn:disabled:hover { background: var(--card); }
 
 /* ---------- 모달 (게임 방법 · 실패 · 클리어) ---------- */
 .sg-modal {
@@ -217,6 +193,8 @@ body.santa-touch .sg-joy {
 .sg-how li canvas { width: 44px; height: 44px; }
 .sg-how b { display: block; color: var(--burgundy-dark); font-size: .95rem; }
 .sg-how em { font-style: normal; color: var(--burgundy); font-weight: 700; }
+.sg-how li.danger { background: rgba(201, 68, 80, .07); border: 1px solid rgba(201, 68, 80, .45); border-radius: 3px; padding: 7px 8px; margin-top: 4px; }
+.sg-how li.danger b { color: #a8283a; }
 .sg-how-note { margin: 12px 0 4px; font-size: .85rem; color: var(--muted); line-height: 1.6; word-break: keep-all; }
 .warn-mark { display: inline-block; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 10px solid #C94450; vertical-align: -1px; margin: 0 2px; }
 

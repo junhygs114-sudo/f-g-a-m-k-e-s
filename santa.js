@@ -25,7 +25,6 @@
     recBest: el('recBest'), recMax: el('recMax'), recPlays: el('recPlays'), recClears: el('recClears'),
     hudGifts: el('hudGifts'), hudCount: el('hudCount'), hudHearts: el('hudHearts'), hudSpeed: el('hudSpeed'), hudCarry: el('hudCarry'),
     arenaWrap: el('arenaWrap'), canvas: el('arena'), countdown: el('countdown'),
-    pauseCard: el('pauseCard'), resumeBtn: el('resumeBtn'), restartBtn: el('restartBtn'),
     mission: el('mission'), missionText: el('missionText'), missionSub: el('missionSub'),
     controls: el('controlsHint'), joy: el('joy'), joyKnob: el('joyKnob'), below: el('belowArena'),
     howModal: el('howModal'), failModal: el('failModal'), clearModal: el('clearModal'),
@@ -139,11 +138,10 @@
   const bgmStop = () => { if (Sound.bgm?.name === 'santaGift') Sound.stopBgm(0.3); };
 
   // ---------------- 게임 상태 ----------------
-  // title | countdown | playing | paused | failed | cleared
+  // title | countdown | playing | failed | cleared  (일시정지 없음: 시작 후에는 실패·클리어로만 종료)
   let state = 'title';
-  let pausedFrom = null;
   let countdownLeft = 0, countdownShown = 0;
-  let rafId = 0, lastTs = 0;
+  let rafId = 0, bgTimer = 0, lastTs = 0;
   let flash = null;
   let animClock = 0;
   const game = createSantaGame(CFG);
@@ -151,9 +149,7 @@
   function setState(s) {
     state = s;
     app.dataset.state = s;
-    document.body.classList.toggle('santa-active', s === 'countdown' || s === 'playing' || s === 'paused');
-    pauseBtn?.toggleAttribute('disabled', !(s === 'countdown' || s === 'playing' || s === 'paused'));
-    if (pauseBtn) pauseBtn.classList.toggle('on', s === 'paused');
+    document.body.classList.toggle('santa-active', s === 'countdown' || s === 'playing');
   }
 
   // ---------------- 입력 ----------------
@@ -174,29 +170,27 @@
   const isActive = () => state === 'countdown' || state === 'playing';
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' || e.code === 'KeyP') {
-      if (document.querySelector('.sound-panel:not([hidden])')) return; // 설정 창 닫기 우선
-      if (isActive()) { e.preventDefault(); pause(); return; }
-      if (state === 'paused') { e.preventDefault(); resume(); return; }
-      if (!els.howModal.classList.contains('hidden') && e.key === 'Escape') { closeModal(els.howModal); return; }
-    }
+    if (e.key === 'Escape' && !els.howModal.classList.contains('hidden')) { closeModal(els.howModal); return; }
     if (KEYMAP[e.code]) {
       keys.add(e.code);
-      if (isActive() || state === 'paused') e.preventDefault();
+      if (isActive()) e.preventDefault();
     } else if (e.code === 'Space' && isActive()) e.preventDefault();
   }, true);
   window.addEventListener('keyup', (e) => { keys.delete(e.code); });
 
-  // 탭 비활성 / 창 포커스 잃음 → 자동 일시정지
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); if (isActive()) pause(); } });
-  window.addEventListener('blur', () => { keys.clear(); resetJoy(); if (isActive()) pause(); });
+  // 창 포커스를 잃으면 눌린 키만 해제 (게임은 멈추지 않음)
+  window.addEventListener('blur', () => { keys.clear(); resetJoy(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { keys.clear(); resetJoy(); }
+    else if (isActive()) { tick(performance.now()); ensureLoop(); } // 돌아오면 즉시 따라잡기
+  });
 
   // 가상 조이스틱 (하단 패드 + 경기장 위 드래그)
   let joyPointer = null, joyOrigin = null, joyFloating = false;
   const JOY_MAX = 46;
   function joyStart(e, floating) {
     if (joyPointer !== null) return;
-    if (!(isActive() || state === 'paused')) return;
+    if (!isActive()) return;
     e.preventDefault();
     joyPointer = e.pointerId;
     joyFloating = floating;
@@ -547,7 +541,7 @@
   const GIFT_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="7.5" width="14" height="10" rx="1"/><rect x="2" y="4.6" width="16" height="3.6" rx=".8"/><path class="rb" d="M9 4.6h2v12.9H9zM2 5.8h16v1.2H2z"/><path class="rb-line" d="M10 4.4C8.6 1.6 5.6 2 6.6 3.7c.6 1 2.2.9 3.4.7M10 4.4c1.4-2.8 4.4-2.4 3.4-.7-.6 1-2.2.9-3.4.7"/></svg>';
   const HEART_SVG = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5S2 14.2 2 7.6C2 4.4 4.4 2 7.4 2c2 0 3.6 1.1 4.6 2.7C13 3.1 14.6 2 16.6 2 19.6 2 22 4.4 22 7.6c0 6.6-10 12.9-10 12.9z"/></svg>';
   els.hudGifts.innerHTML = Array.from({ length: CFG.goal }, () => `<span class="hg">${GIFT_SVG}</span>`).join('');
-  els.hudHearts.innerHTML = Array.from({ length: CFG.lives.carrying }, () => `<span class="hh">${HEART_SVG}</span>`).join('');
+  els.hudHearts.innerHTML = Array.from({ length: CFG.lives.carrying }, (_, i) => `<span class="hh${i ? ' shield' : ''}" title="${i ? '선물 보호막 (눈덩이 1회 방어)' : '기본 목숨'}">${HEART_SVG}</span>`).join('');
   const giftEls = [...els.hudGifts.children], heartEls = [...els.hudHearts.children];
   let hudKey = '', missionKey = '';
 
@@ -558,7 +552,7 @@
       hudKey = key;
       giftEls.forEach((n, i) => n.classList.toggle('done', i < g.delivered));
       heartEls.forEach((n, i) => n.classList.toggle('on', i < g.lives));
-      els.hudHearts.setAttribute('aria-label', `남은 목숨 ${g.lives}개`);
+      els.hudHearts.setAttribute('aria-label', g.carrying ? '목숨 2개 (선물 보호막 포함)' : '목숨 1개');
       els.hudCount.textContent = `${g.delivered} / ${CFG.goal}`;
       els.hudSpeed.textContent = `×${g.speedMult.toFixed(2)}`;
       els.hudCarry.textContent = g.carrying ? '선물 보유' : '선물 없음';
@@ -567,25 +561,44 @@
     updateMission();
   }
 
+  const strip = (s) => s.replace(/<[^>]+>/g, '');
   function updateMission() {
     const g = game.state;
     let text, sub = '', tone = '';
     if (state === 'countdown') { text = '배송 준비!'; sub = '곧 첫 번째 눈덩이가 날아옵니다'; }
     else if (state === 'failed') { text = '배송 실패'; tone = 'bad'; sub = `배송 완료 ${g.delivered} / ${CFG.goal}`; }
     else if (state === 'cleared') { text = '전량 배송 완료!'; tone = 'good'; sub = `최종 배송 시간 ${fmtTime(g.t)}`; }
-    else if (flash && g.t < flash.until) { text = flash.text; sub = flash.sub || ''; tone = flash.tone; }
-    else if (g.house) { text = '선물을 배송하세요!'; sub = g.lives === 1 ? '불이 켜진 집으로! · 남은 목숨 1개' : '불이 켜진 집으로 이동하세요'; }
-    else if (g.carrying) {
-      const left = Math.max(0, CFG.gift.holdTime - (g.t - g.carryStart));
-      text = `선물을 지키세요! <em>${left.toFixed(1)}초</em>`;
-      sub = g.lives === 1 ? '남은 목숨 1개 · 배송지가 곧 나타납니다' : '5초를 버티면 반대편에 배송지가 나타납니다';
-    } else if (g.gift) { text = '선물을 획득하세요!'; sub = '선물에 닿으면 목숨이 2개가 됩니다'; }
-    else { text = '첫 번째 선물을 기다리세요!'; sub = `선물 등장까지 ${Math.max(0, CFG.gift.firstAt - g.t).toFixed(1)}초`; }
+    else if (flash && g.t < flash.until && flash.kind === 'deliver') {
+      text = '배송 완료! · SPEED UP!'; tone = 'good';
+      sub = `눈덩이 속도 ×${g.speedMult.toFixed(2)} · 다음 배송은 ${game.requiredHold()}초 보호`;
+    } else if (flash && g.t < flash.until && flash.kind === 'lost' && g.giftRespawnAt !== null) {
+      text = '선물을 잃어버렸습니다!'; tone = 'bad';
+      sub = `새로운 선물 등장까지 <em>${Math.max(0, g.giftRespawnAt - g.t).toFixed(1)}초</em>`;
+    } else {
+      if (g.house) { text = '선물을 배송하세요!'; sub = '불이 켜진 집으로 이동하세요'; }
+      else if (g.carrying) {
+        const left = Math.max(0, game.requiredHold() - (g.t - g.carryStart));
+        text = '선물을 지키세요!';
+        sub = `배송 목적지 등장까지 <em>${left.toFixed(1)}초</em>`;
+      } else if (g.giftRespawnAt !== null) {
+        text = `새로운 선물 등장까지 <em>${Math.max(0, g.giftRespawnAt - g.t).toFixed(1)}초</em>`;
+        sub = '지금은 보호막이 없어요 · 눈덩이를 피하세요';
+      } else if (g.gift) {
+        text = g.giftRespawned ? '선물을 다시 획득하세요!' : '선물을 획득하세요!';
+        sub = `선물을 들면 선물 보호막이 생겨요 · 이번 배송 ${game.requiredHold()}초 보호`;
+      } else { text = '첫 번째 선물을 기다리세요!'; sub = `선물 등장까지 ${Math.max(0, CFG.gift.firstAt - g.t).toFixed(1)}초`; }
+      // 루돌프 경고 중에는 즉사 경고를 우선 표시 (현재 미션은 아래 줄로)
+      if (g.rudolphs.some((r) => r.phase === 'appear' || r.phase === 'warn')) {
+        sub = strip(text) + (sub ? ` · ${sub}` : '');
+        text = '주의! 루돌프의 공격은 즉사입니다.';
+        tone = 'bad';
+      }
+    }
     const key = `${text}|${sub}|${tone}`;
     if (key === missionKey) return;
     missionKey = key;
     els.missionText.innerHTML = text;
-    els.missionSub.textContent = sub;
+    els.missionSub.innerHTML = sub;
     els.mission.dataset.tone = tone;
   }
 
@@ -593,18 +606,15 @@
     for (const ev of game.drainEvents()) {
       const g = game.state;
       switch (ev.type) {
-        case 'pickup': SFX.pickup(); break;
+        case 'pickup': SFX.pickup(); flash = null; break;
         case 'rudolphWarn': SFX.warn(); break;
-        case 'hit':
+        case 'giftLost':
           SFX.hit();
-          flash = { text: '조심하세요! 남은 목숨 1개', sub: '2초 동안 무적입니다', tone: 'bad', until: g.t + 1.6 };
+          flash = { kind: 'lost', until: g.t + 1.5 };
           els.arenaWrap.classList.remove('shake'); void els.arenaWrap.offsetWidth; els.arenaWrap.classList.add('shake');
           break;
         case 'deliver':
-          if (!ev.final) {
-            SFX.deliver();
-            flash = { text: '배송 완료! · SPEED UP!', sub: `눈덩이 속도 ×${g.speedMult.toFixed(2)} · 다음 선물이 나타났어요`, tone: 'good', until: g.t + 1.6 };
-          }
+          if (!ev.final) { SFX.deliver(); flash = { kind: 'deliver', until: g.t + 1.6 }; }
           break;
         case 'fail': finishFail(); break;
         case 'clear': finishClear(); break;
@@ -612,21 +622,31 @@
     }
   }
 
-  // ---------------- 게임 루프 (requestAnimationFrame · delta time) ----------------
+  // ---------------- 게임 루프 (requestAnimationFrame · delta time, 일시정지 없음) ----------------
+  // 화면이 보일 때는 requestAnimationFrame, 탭이 숨겨지면 타이머로 실제 경과 시간만큼 계속 진행.
+  // 브라우저 제한으로 CFG.maxCatchUp 초 이상 멈춰 있었다면 배송 실패 처리.
   function ensureLoop() {
-    if (rafId) return;                       // 루프 중복 실행 방지
-    lastTs = performance.now();
-    rafId = requestAnimationFrame(frame);
+    if (!rafId && !document.hidden) rafId = requestAnimationFrame(frame); // 루프 중복 실행 방지
+    if (!bgTimer) bgTimer = setInterval(() => { if (document.hidden && isActive()) tick(performance.now()); }, 250);
   }
-  function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+  function stopLoop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    if (bgTimer) clearInterval(bgTimer);
+    rafId = 0; bgTimer = 0;
+  }
+
+  function tick(now) {
+    if (now <= lastTs) return;
+    const dt = (now - lastTs) / 1000;
+    lastTs = now;
+    update(dt);
+    if (!document.hidden) render();
+    updateHud();
+  }
 
   function frame(ts) {
     rafId = 0;
-    const dt = Math.min(CFG.maxFrameDt, Math.max(0, (ts - lastTs) / 1000));
-    lastTs = ts;
-    update(dt);
-    render();
-    updateHud();
+    tick(ts);
     if (isActive()) rafId = requestAnimationFrame(frame);
   }
 
@@ -636,7 +656,11 @@
       countdownLeft -= dt;
       const n = Math.ceil(countdownLeft);
       if (n !== countdownShown && n > 0) { countdownShown = n; showCount(String(n)); SFX.count(n); }
-      if (countdownLeft <= 0) beginPlay();
+      if (countdownLeft <= 0) {
+        const extra = -countdownLeft;            // 카운트다운을 넘어선 시간은 게임 시간으로
+        beginPlay();
+        if (extra > 0) update(extra);
+      }
     } else if (state === 'playing') {
       game.advance(dt, readInput());
       handleEvents();
@@ -659,11 +683,11 @@
     hudKey = ''; missionKey = '';
     rec.plays++; Records.save(rec);
     setState('countdown');
-    els.pauseCard.classList.add('hidden');
     fit();
     if (isTouch && window.innerWidth <= 720) els.playView.scrollIntoView({ block: 'start', behavior: 'smooth' });
     countdownLeft = CFG.countdown; countdownShown = 0; animClock = 0;
     Sound.init();
+    lastTs = performance.now();
     ensureLoop();
   }
 
@@ -673,30 +697,14 @@
     els.countdown.classList.add('go');
     setTimeout(() => { if (state !== 'countdown') { els.countdown.classList.add('hidden'); els.countdown.classList.remove('go'); } }, 650);
     SFX.count(0);
-    lastTs = performance.now();
     bgmPlay();
   }
 
-  function pause() {
-    if (!isActive()) return;
-    pausedFrom = state;
-    stopLoop();
-    keys.clear(); resetJoy();
-    setState('paused');
-    els.pauseCard.classList.remove('hidden');
-    els.resumeBtn.focus({ preventScroll: true });
-    bgmStop();
-    render(); updateHud();
-  }
-
-  function resume() {
-    if (state !== 'paused') return;
-    els.pauseCard.classList.add('hidden');
-    setState(pausedFrom || 'playing');
-    if (state === 'playing') bgmPlay();
-    ensureLoop();
-  }
-
+  const FAIL_TIPS = {
+    rudolph: '루돌프의 돌진은 선물 보호막으로도 막을 수 없는 즉사 공격이에요. 붉은 경고선 밖으로 피하세요.',
+    snowball: '선물이 없을 때는 눈덩이 한 번에 배송 실패! 눈덩이는 발사 순간의 위치로 날아오니 계속 움직이세요.',
+    background: '게임 도중 다른 탭으로 이동해 브라우저가 게임 진행을 멈춰 배송 실패로 처리되었어요.',
+  };
   function finishFail() {
     stopLoop();
     setState('failed');
@@ -713,7 +721,7 @@
         <div><dt>생존 시간</dt><dd>${fmtTime(g.t)}</dd></div>
         <div><dt>최고 배송 완료</dt><dd>${rec.maxDelivered} / ${CFG.goal}</dd></div>
       </dl>
-      <p class="sg-tip">${g.stats.deathBy === 'rudolph' ? '붉은 경고선이 보이면 선 바깥으로 비켜서세요.' : '눈덩이는 발사 순간의 위치로 날아옵니다. 계속 움직이면 피하기 쉬워요.'}</p>`;
+      <p class="sg-tip">${FAIL_TIPS[g.stats.deathBy] || FAIL_TIPS.snowball}</p>`;
     setTimeout(() => openModal(els.failModal), 380);
   }
 
@@ -766,7 +774,6 @@
     stopLoop();
     closeAllModals();
     bgmStop();
-    els.pauseCard.classList.add('hidden');
     els.countdown.classList.add('hidden');
     setState('title');
     renderRecords();
@@ -794,8 +801,6 @@
   els.howModal.addEventListener('click', (e) => { if (e.target === els.howModal || e.target.closest('[data-close]')) closeModal(els.howModal); });
   document.querySelectorAll('[data-action="retry"]').forEach((b) => b.addEventListener('click', startGame));
   document.querySelectorAll('[data-action="title"]').forEach((b) => b.addEventListener('click', backToTitle));
-  els.resumeBtn.addEventListener('click', resume);
-  els.restartBtn.addEventListener('click', startGame);
   els.bgmToggle.checked = bgmWanted;
   els.bgmToggle.addEventListener('change', () => {
     bgmWanted = els.bgmToggle.checked;
@@ -803,27 +808,15 @@
     if (bgmWanted && Sound.enabled) { Sound.init(); SFX.pickup(); }
   });
 
-  // 상단 오른쪽: 일시정지 버튼 (사운드 설정 버튼 옆)
-  let pauseBtn = null;
-  const navRight = document.querySelector('.site-header .nav-right');
-  if (navRight) {
-    pauseBtn = document.createElement('button');
-    pauseBtn.type = 'button';
-    pauseBtn.className = 'sg-pause-btn';
-    pauseBtn.setAttribute('aria-label', '일시정지 (ESC)');
-    pauseBtn.title = '일시정지 (ESC)';
-    pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="bars" x="6.5" y="5" width="3.6" height="14" rx="1"/><rect class="bars" x="13.9" y="5" width="3.6" height="14" rx="1"/><path class="play" d="M8 5.5v13l11-6.5z"/></svg>';
-    navRight.prepend(pauseBtn);
-    pauseBtn.addEventListener('click', () => { if (state === 'paused') resume(); else pause(); });
-    // 플레이 중 사운드 설정을 열면 자동으로 일시정지
-    navRight.querySelector('.sound-toggle')?.addEventListener('click', () => { if (isActive()) pause(); });
-  }
-
-  window.addEventListener('pagehide', () => { stopLoop(); bgmStop(); });
+  // 게임 도중 페이지를 떠나면(메뉴 이동 등) 현재 플레이는 포기 처리
+  window.addEventListener('pagehide', () => {
+    if (state === 'playing') { rec.maxDelivered = Math.max(rec.maxDelivered, game.state.delivered); Records.save(rec); }
+    stopLoop(); bgmStop();
+  });
 
   // 디버그·테스트용 (게임 진행에는 영향 없음)
   window.SantaGift = {
-    game, get state() { return state; }, startGame, pause, resume, records: () => ({ ...rec }),
+    game, get state() { return state; }, startGame, records: () => ({ ...rec }),
     // 자동 테스트 환경에서 프레임을 직접 진행 (requestAnimationFrame 과 동일한 경로)
     debugStep(seconds, hook) {
       for (let k = 0; k < Math.round(seconds * 60) && isActive(); k++) { hook?.(game.state); update(1 / 60); }

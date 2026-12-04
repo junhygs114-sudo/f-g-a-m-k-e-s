@@ -10,7 +10,7 @@
     arena: { diameter: 640, margin: 18 },           // margin: 캔버스 안 외곽 이중 테두리 영역
     santa: { size: 18, hitRadius: 5, speed: 220, edgeInset: 9 },
     snowball: {
-      size: 6, hitRadius: 2.5, baseSpeed: 110, speedGrowth: 1.1,
+      size: 6, hitRadius: 2.5, baseSpeed: 140, speedGrowth: 1.1,
       spawnRadiusOffset: 2,                          // 경기장 외곽(반지름 + 2)에서 생성
       despawnMargin: 24,                             // 경기장을 완전히 벗어나면 제거
     },
@@ -21,15 +21,17 @@
       avoidSantaArc: Math.PI / 3,                    // 등장 위치가 산타 바로 옆이 되지 않도록
     },
     gift: {
-      size: 20, pickupRadius: 10, firstAt: 5, holdTime: 5,
+      size: 20, pickupRadius: 10, firstAt: 5,
+      holdBase: 5, holdPerDelivery: 1,               // 필요 보유 시간 = 5 + 완료한 배송 수
+      respawnDelay: 3,                               // 선물 상실 후 재생성까지
       spawnMaxRadiusRatio: 0.68, minDistFromSanta: 140, maxDistFromSanta: 380, safeDist: 46,
     },
     house: {
       size: 30, touchRadius: 13, radiusRatio: 0.8, centerRatio: 0.15, safeDist: 40,
       maxAngleShift: Math.PI / 5.5,                  // 반대 방향을 유지하는 범위 안에서만 미세 조정
     },
-    lives: { base: 1, carrying: 2 },
-    invuln: { hit: 2, delivery: 1 },
+    lives: { base: 1, carrying: 2 },                 // 두 번째 목숨 = 눈덩이 1회 방어용 선물 보호막
+    invuln: { hit: 2, delivery: 1 },                 // 눈덩이에 대해서만 적용 (루돌프 돌진은 항상 즉사)
     attacks: {
       basicFirstAt: 1, basicInterval: 1, doubleFrom: 5,
       specialEvery: 5, warnLead: 0.5,
@@ -39,6 +41,7 @@
     goal: 5,
     countdown: 3,
     maxFrameDt: 0.1, stepDt: 1 / 120,
+    maxCatchUp: 15,                                  // 백그라운드 제한으로 이보다 오래 멈추면 배송 실패
   };
 
   const TAU = Math.PI * 2;
@@ -78,6 +81,7 @@
         delivered: 0,
         speedMult: 1,
         gift: null, house: null,
+        giftRespawnAt: null, giftRespawned: false, giftsLost: 0,
         snowballs: [], rudolphs: [], warnings: [], sequences: [],
         nextBasic: A.basicFirstAt,
         nextSpecial: A.specialEvery,
@@ -85,7 +89,7 @@
         pendingSpecial: null,
         firstGiftSpawned: false,
         nextGiftColor: 0,
-        stats: { hits: 0, snowballsFired: 0, rudolphs: 0, deathBy: null },
+        stats: { hits: 0, giftsLost: 0, snowballsFired: 0, rudolphs: 0, deathBy: null },
       });
       return g;
     }
@@ -170,7 +174,10 @@
       return m;
     }
 
-    function spawnGift() {
+    function spawnGift(respawn = false) {
+      if (g.gift || g.carrying) return;           // 선물 중복 생성 방지
+      g.giftRespawnAt = null;
+      g.giftRespawned = respawn;
       const G = cfg.gift, s = g.santa;
       let best = null, bestScore = -Infinity;
       for (let k = 0; k < 60; k++) {
@@ -266,8 +273,10 @@
       g.warnings = g.warnings.filter((w) => g.t < w.end);
       // 첫 번째 선물 (정확히 5초)
       if (!g.firstGiftSpawned && g.t >= cfg.gift.firstAt) { g.firstGiftSpawned = true; spawnGift(); }
-      // 선물 보호 5초 → 배송지 등장 (공격 타이머와 독립된 미션 타이머)
-      if (g.carrying && !g.house && g.t - g.carryStart >= cfg.gift.holdTime) spawnHouse();
+      // 선물 보호 → 배송지 등장 (공격 타이머와 독립된 미션 타이머, 필요 시간 = 5 + 배송 수)
+      if (g.carrying && !g.house && g.t - g.carryStart >= requiredHold()) spawnHouse();
+      // 선물 상실 3초 후 재생성
+      if (g.giftRespawnAt !== null && g.t >= g.giftRespawnAt) spawnGift(true);
     }
 
     // ---------------- 이동 ----------------
@@ -322,22 +331,30 @@
       g.rudolphs = g.rudolphs.filter((r) => !r.dead);   // 두 번째 돌진 후 완전히 제거
     }
 
+    function requiredHold() { return cfg.gift.holdBase + cfg.gift.holdPerDelivery * g.delivered; }
+
     // ---------------- 판정 ----------------
-    function hurt(cause) {
-      if (g.t < g.invulnUntil) return false;
+    function fail(cause) {
+      if (g.status !== 'playing') return;
+      g.lives = 0;
+      g.status = 'failed';
+      g.stats.deathBy = cause;
+      emit('fail', { cause });
+    }
+
+    // 눈덩이 피격: 선물이 있으면 선물 보호막이 대신 맞고 선물을 잃음, 없으면 즉시 실패
+    function hitBySnowball() {
       g.stats.hits++;
-      if (g.lives > 1) {
-        g.lives--;
-        g.invulnUntil = g.t + cfg.invuln.hit;
-        g.invulnKind = 'hit';
-        emit('hit', { lives: g.lives, cause });
-      } else {
-        g.lives = 0;
-        g.status = 'failed';
-        g.stats.deathBy = cause;
-        emit('fail', { cause });
-      }
-      return true;
+      if (!g.carrying) { fail('snowball'); return; }
+      g.carrying = false;
+      g.house = null;                             // 배송지 즉시 제거
+      g.carryStart = 0;                           // 보유 시간 완전 초기화
+      g.lives = cfg.lives.base;
+      g.invulnUntil = g.t + cfg.invuln.hit;
+      g.invulnKind = 'hit';
+      g.giftRespawnAt = g.t + cfg.gift.respawnDelay;
+      g.giftsLost++; g.stats.giftsLost++;
+      emit('giftLost', { respawnAt: g.giftRespawnAt });
     }
 
     function checkMission() {
@@ -346,8 +363,9 @@
         g.gift = null;
         g.carrying = true;
         g.carryStart = g.t;
+        g.giftRespawned = false;
         g.lives = cfg.lives.carrying;
-        emit('pickup');
+        emit('pickup', { hold: requiredHold() });
       }
       if (g.house && g.carrying && hypot(g.house.x - s.x, g.house.y - s.y) <= cfg.santa.hitRadius + cfg.house.touchRadius) {
         g.house = null;
@@ -377,15 +395,15 @@
         const d = distOriginToSegment(sb.px - s.px, sb.py - s.py, sb.x - s.x, sb.y - s.y);
         if (d <= sbR && g.t >= g.invulnUntil) {
           g.snowballs.splice(i, 1); i--;          // 맞은 눈덩이는 즉시 소멸 → 중복 피격 없음
-          hurt('snowball');
+          hitBySnowball();
         }
       }
       const rdR = cfg.santa.hitRadius + cfg.rudolph.hitRadius;
       for (const r of g.rudolphs) {
         if (g.status !== 'playing') break;
-        if (r.phase !== 'dash' || r.hitThisDash) continue; // 경고·대기 중에는 판정 없음
+        if (r.phase !== 'dash') continue;         // 경고·대기 중에는 판정 없음
         const d = distOriginToSegment(r.px - s.px, r.py - s.py, r.x - s.x, r.y - s.y);
-        if (d <= rdR && g.t >= g.invulnUntil) { r.hitThisDash = true; hurt('rudolph'); }
+        if (d <= rdR) fail('rudolph');            // 루돌프 돌진은 보호막·무적과 무관하게 즉사
       }
     }
 
@@ -403,8 +421,10 @@
     }
 
     // 프레임 시간을 작은 고정 스텝으로 나눠 처리 (프레임 속도와 무관한 결과)
+    // 일시정지가 없으므로 늦게 도착한 프레임(백그라운드 탭 등)도 실제 경과 시간만큼 따라잡음
     function advance(frameDt, input) {
-      let left = Math.min(Math.max(0, frameDt), cfg.maxFrameDt);
+      let left = Math.max(0, frameDt);
+      if (left > cfg.maxCatchUp) { fail('background'); return g; }
       while (left > 1e-6 && g.status === 'playing') {
         const h = Math.min(cfg.stepDt, left);
         step(h, input);
@@ -416,7 +436,7 @@
     function drainEvents() { const e = events; events = []; return e; }
 
     reset();
-    return { state: g, cfg, R, reset, step, advance, drainEvents, threatDist };
+    return { state: g, cfg, R, reset, step, advance, drainEvents, threatDist, requiredHold, fail };
   }
 
   const api = { SANTA_CONFIG, createSantaGame, distOriginToSegment };
