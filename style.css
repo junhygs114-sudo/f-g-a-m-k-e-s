@@ -781,3 +781,20 @@ html[data-theme="christmas"] .screen h1::after {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
   .snow-layer { display: none; }
 }
+
+/* ---------- 배경음악 선택 (설정 창) ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sound-panel { width: 280px; }
+.music-box { padding: 0 0 10px 48px; }
+.track-select {
+  width: 100%; font-size: .85rem; padding: 6px 8px;
+  border: 1px solid var(--paper-line); border-radius: 3px; background: #fff;
+}
+.track-select:focus { border-color: var(--gold); }
+.now-playing { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .8rem; color: var(--muted); line-height: 1.35; }
+.np-icon { color: var(--gold); font-size: 1rem; }
+.np-text { flex: 1; min-width: 0; }
+.np-text b { display: block; color: var(--ink); font-weight: 600; }
+.np-text small { display: block; font-size: .72rem; }
+.np-next { flex: none; padding: 2px 8px; font-size: .85rem; border-color: var(--paper-line); color: var(--forest); }
+.sound-toggle.playing { box-shadow: 0 0 0 3px rgba(180, 154, 96, .35), 0 4px 12px rgba(70, 45, 20, .14); }

@@ -421,89 +421,275 @@ const Sound = {
   },
 
   // ---------- 사이트 배경음악 (기본 꺼짐, 설정은 페이지 이동 후에도 유지) ----------
-  // 오르골 느낌의 「고요한 밤」(F. X. Gruber, 1818 · 퍼블릭 도메인)
+  // 실제 재생은 아래 Music 이 담당합니다. 사이트가 셸(index.html) 안에서 열리면
+  // 음악은 셸에서 재생되므로 메뉴를 옮겨 다녀도 끊기지 않습니다.
   music: Store.get('music', false),
-  musicLoop: null,
+  setMusic(on) { this.music = on; Store.set('music', on); Music.command({ mdj: 'music', on }); },
+  setTrack(id) { Store.set('track', id); Music.command({ mdj: 'track', id }); },
+  nextTrack() { Music.command({ mdj: 'next' }); },
+  startMusic() { Music.command({ mdj: 'gesture' }); },
+  duckMusic(down) { Music.command({ mdj: 'duck', down }); },
+};
 
-  setMusic(on) {
-    this.music = on;
-    Store.set('music', on);
-    if (on) this.startMusic(); else this.stopMusic();
+// ===================================================================
+// 배경음악 플레이어 — 모두 퍼블릭 도메인 곡을 오르골/하프시코드 음색으로 직접 합성
+// ===================================================================
+const IN_FRAME = window.parent !== window;
+const IS_SHELL = document.body.classList.contains('shell');
+
+// 멜로디 [음, 박] 목록 + 마디별 낮은 음 → 이벤트
+function buildTrack({ mel, roots = [], bar = 4, pickup = 0, rest = 2 }) {
+  const events = [];
+  let t = 0;
+  for (const [n, d] of mel) { if (n) events.push({ t, n, d }); t += d; }
+  roots.forEach((n, i) => events.push({ t: pickup + i * bar, n, d: bar, bass: true }));
+  return { events: events.sort((a, b) => a.t - b.t), len: Math.max(t, pickup + roots.length * bar) + rest };
+}
+
+const INSTRUMENTS = {
+  // 오르골: 사인 + 맑은 배음
+  musicbox(ev, t, beat, out) {
+    const f = NOTE(ev.n), d = ev.d * beat;
+    if (ev.bass) return Sound.tone(f, t, d * 0.95, { type: 'triangle', vol: 0.05, attack: 0.05, out });
+    Sound.tone(f, t, Math.max(0.6, d * 1.4), { type: 'sine', vol: 0.09, out });
+    Sound.tone(f * 2, t, 0.35, { type: 'sine', vol: 0.025, out });
+  },
+  // 썰매 방울이 섞인 오르골
+  sleigh(ev, t, beat, out) {
+    INSTRUMENTS.musicbox(ev, t, beat, out);
+    if (ev.bass) for (let k = 0; k < 4; k++) Sound.noise(t + k * beat, 0.06, { vol: 0.025, type: 'highpass', freq: 7500, out });
+  },
+  // 하프시코드 느낌
+  harpsichord(ev, t, beat, out) {
+    const f = NOTE(ev.n), d = ev.d * beat;
+    if (ev.bass) return Sound.tone(f, t, d * 0.9, { type: 'triangle', vol: 0.06, attack: 0.01, out });
+    Sound.tone(f, t, Math.min(1.2, d * 1.6), { type: 'sawtooth', vol: 0.03, attack: 0.003, filter: 2400, out });
+    Sound.tone(f, t, Math.min(1, d * 1.2), { type: 'triangle', vol: 0.05, attack: 0.003, out });
+  },
+  // 부드러운 피아노 느낌
+  piano(ev, t, beat, out) {
+    const f = NOTE(ev.n), d = ev.d * beat;
+    if (ev.bass) return Sound.tone(f, t, d * 0.95, { type: 'sine', vol: 0.07, attack: 0.02, out });
+    Sound.tone(f, t, Math.max(0.5, d * 1.3), { type: 'triangle', vol: 0.08, attack: 0.005, out });
+    Sound.tone(f * 2, t, 0.25, { type: 'sine', vol: 0.015, out });
+  },
+};
+
+const TRACKS = {
+  silent: {
+    title: '고요한 밤', en: 'Silent Night', composer: 'F. X. Gruber (1818)', group: 'christmas', beat: 0.5, inst: 'musicbox',
+    ...buildTrack({
+      bar: 3, rest: 3,
+      mel: [
+        ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3],
+        ['D5', 2], ['D5', 1], ['B4', 3], ['C5', 2], ['C5', 1], ['G4', 3],
+        ['A4', 2], ['A4', 1], ['C5', 1.5], ['B4', .5], ['A4', 1], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3],
+        ['A4', 2], ['A4', 1], ['C5', 1.5], ['B4', .5], ['A4', 1], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3],
+        ['D5', 2], ['D5', 1], ['F5', 1.5], ['D5', .5], ['B4', 1], ['C5', 3], ['E5', 3],
+        ['C5', 1], ['G4', 1], ['E4', 1], ['G4', 1.5], ['F4', .5], ['D4', 1], ['C4', 6],
+      ],
+      roots: ['C3', 'C3', 'C3', 'C3', 'G2', 'G2', 'C3', 'C3', 'F2', 'F2', 'C3', 'C3',
+              'F2', 'F2', 'C3', 'C3', 'G2', 'G2', 'C3', 'C3', 'C3', 'G2', 'C3', 'C3'],
+    }),
+  },
+  jingle: {
+    title: '징글벨', en: 'Jingle Bells', composer: 'J. Pierpont (1857)', group: 'christmas', beat: 0.3, inst: 'sleigh',
+    ...(() => {
+      const a = [['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', .5], ['E5', 4]];
+      const b = [['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', .5], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', .5], ['E5', .5]];
+      return buildTrack({
+        bar: 4, rest: 4,
+        mel: [...a, ...b, ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['D5', 2], ['G5', 2],
+              ...a, ...b, ['G5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 4]],
+        roots: ['C3', 'C3', 'C3', 'C3', 'F2', 'C3', 'G2', 'G2', 'C3', 'C3', 'C3', 'C3', 'F2', 'C3', 'G2', 'C3'],
+      });
+    })(),
+  },
+  wewish: {
+    title: '우리 모두 즐거운 성탄', en: 'We Wish You a Merry Christmas', composer: '영국 전래 캐럴', group: 'christmas', beat: 0.42, inst: 'musicbox',
+    ...buildTrack({
+      bar: 3, pickup: 1, rest: 3,
+      mel: [
+        ['C5', 1],
+        ['F5', 1], ['F5', .5], ['G5', .5], ['F5', .5], ['E5', .5], ['D5', 1], ['D5', 1], ['D5', 1],
+        ['G5', 1], ['G5', .5], ['A5', .5], ['G5', .5], ['F5', .5], ['E5', 1], ['C5', 1], ['C5', 1],
+        ['A5', 1], ['A5', .5], ['Bb5', .5], ['A5', .5], ['G5', .5], ['F5', 1], ['D5', 1], ['C5', .5], ['C5', .5],
+        ['D5', 1], ['G5', 1], ['E5', 1], ['F5', 2], ['C5', 1],
+        ['F5', 1], ['F5', 1], ['F5', 1], ['E5', 2], ['E5', 1], ['F5', 1], ['E5', 1], ['D5', 1], ['C5', 2], ['G5', 1],
+        ['A5', 1], ['G5', 1], ['F5', 1], ['C6', 1], ['C5', 1], ['C5', .5], ['C5', .5], ['D5', 1], ['G5', 1], ['E5', 1], ['F5', 3],
+      ],
+      roots: ['F2', 'Bb2', 'G2', 'C3', 'D3', 'Bb2', 'C3', 'F2', 'F2', 'C3', 'C3', 'C3', 'F2', 'F2', 'C3', 'F2'],
+    }),
+  },
+  joy: {
+    title: '기쁘다 구주 오셨네', en: 'Joy to the World', composer: 'G. F. Handel · L. Mason (1839)', group: 'christmas', beat: 0.42, inst: 'musicbox',
+    ...buildTrack({
+      bar: 4, rest: 3,
+      mel: [
+        ['C5', 1], ['B4', .75], ['A4', .25], ['G4', 1.5], ['F4', .5], ['E4', 1], ['D4', 1], ['C4', 1.5],
+        ['G4', .5], ['A4', 1.5], ['A4', .5], ['B4', 1.5], ['B4', .5], ['C5', 3],
+        ['C5', .5], ['C5', .5], ['B4', .5], ['A4', .5], ['G4', .5], ['G4', .75], ['F4', .25], ['E4', .5],
+        ['C5', .5], ['C5', .5], ['B4', .5], ['A4', .5], ['G4', .5], ['G4', .75], ['F4', .25], ['E4', .5],
+        ['E4', .5], ['E4', .5], ['E4', .5], ['E4', .5], ['E4', .25], ['F4', .25], ['G4', 1.5],
+        ['F4', .25], ['E4', .25], ['D4', .5], ['D4', .5], ['D4', .5], ['D4', .25], ['E4', .25], ['F4', 1.5],
+        ['E4', .25], ['D4', .25], ['C4', .5], ['C5', 1], ['A4', .5], ['G4', .75], ['F4', .25], ['E4', .5], ['F4', .5],
+        ['E4', 1], ['D4', 1], ['C4', 2],
+      ],
+      roots: ['C3', 'G2', 'C3', 'G2', 'C3', 'C3', 'C3', 'C3', 'C3', 'G2'],
+    }),
+  },
+  minuet: {
+    title: '미뉴에트 G장조', en: 'Minuet in G', composer: 'C. Petzold (J. S. Bach 노트)', group: 'classic', beat: 0.4, inst: 'harpsichord',
+    ...(() => {
+      const a = [['D5', 1], ['G4', .5], ['A4', .5], ['B4', .5], ['C5', .5], ['D5', 1], ['G4', 1], ['G4', 1],
+                 ['E5', 1], ['C5', .5], ['D5', .5], ['E5', .5], ['F#5', .5], ['G5', 1], ['G4', 1], ['G4', 1],
+                 ['C5', 1], ['D5', .5], ['C5', .5], ['B4', .5], ['A4', .5], ['B4', 1], ['C5', .5], ['B4', .5], ['A4', .5], ['G4', .5]];
+      return buildTrack({
+        bar: 3, rest: 2,
+        mel: [...a, ['F#4', 1], ['G4', .5], ['A4', .5], ['B4', .5], ['G4', .5], ['A4', 3],
+              ...a, ['A4', 1], ['B4', .5], ['A4', .5], ['G4', .5], ['F#4', .5], ['G4', 3]],
+        roots: ['G2', 'G2', 'C3', 'G2', 'A2', 'G2', 'D3', 'D3', 'G2', 'G2', 'C3', 'G2', 'A2', 'G2', 'D3', 'G2'],
+      });
+    })(),
+  },
+  ode: {
+    title: '환희의 송가', en: 'Ode to Joy', composer: 'L. v. Beethoven (1824)', group: 'classic', beat: 0.42, inst: 'piano',
+    ...(() => {
+      const a = [['E4', 1], ['E4', 1], ['F4', 1], ['G4', 1], ['G4', 1], ['F4', 1], ['E4', 1], ['D4', 1],
+                 ['C4', 1], ['C4', 1], ['D4', 1], ['E4', 1]];
+      return buildTrack({
+        bar: 4, rest: 3,
+        mel: [...a, ['E4', 1.5], ['D4', .5], ['D4', 2], ...a, ['D4', 1.5], ['C4', .5], ['C4', 2],
+              ['D4', 1], ['D4', 1], ['E4', 1], ['C4', 1], ['D4', 1], ['E4', .5], ['F4', .5], ['E4', 1], ['C4', 1],
+              ['D4', 1], ['E4', .5], ['F4', .5], ['E4', 1], ['D4', 1], ['C4', 1], ['D4', 1], ['G3', 2],
+              ...a, ['D4', 1.5], ['C4', .5], ['C4', 2]],
+        roots: ['C3', 'G2', 'C3', 'G2', 'C3', 'G2', 'C3', 'C3', 'G2', 'C3', 'G2', 'G2', 'C3', 'G2', 'C3', 'C3'],
+      });
+    })(),
+  },
+};
+
+// 재생 목록 선택지
+const PLAYLISTS = {
+  all: { title: '전곡 연속 재생', ids: Object.keys(TRACKS) },
+  christmas: { title: '크리스마스 캐럴만', ids: Object.keys(TRACKS).filter((k) => TRACKS[k].group === 'christmas') },
+  classic: { title: '클래식만', ids: Object.keys(TRACKS).filter((k) => TRACKS[k].group === 'classic') },
+};
+
+const Music = {
+  loop: null, ducked: false, onNow: null,
+
+  // 페이지에서 보내는 명령 → iframe 안이면 셸로 전달, 아니면 직접 처리
+  command(msg) {
+    if (IN_FRAME && !IS_SHELL) { try { window.parent.postMessage(msg, '*'); } catch {} return; }
+    this.handle(msg);
   },
 
-  startMusic() {
-    if (this.musicLoop || !this.music || !this.init()) return;
-    const out = this.ctx.createGain();
-    out.gain.setValueAtTime(0, this.ctx.currentTime);
-    out.gain.linearRampToValueAtTime(this.bgm ? 0.05 : 0.5, this.ctx.currentTime + 1.5);
-    out.connect(this.ctx.destination);
-    const BEAT = 0.5;
-    const events = AMBIENT_SCORE;
-    const loopLen = AMBIENT_LEN * BEAT;
-    const loop = { out, start: this.ctx.currentTime + 0.3, idx: 0, cycle: 0 };
-    loop.timer = setInterval(() => {
-      const horizon = this.ctx.currentTime + 0.4;
-      for (;;) {
-        const ev = events[loop.idx];
-        const t = loop.start + loop.cycle * loopLen + ev.t * BEAT;
-        if (t > horizon) break;
-        if (t > this.ctx.currentTime - 0.05) {
-          const f = NOTE(ev.n), d = ev.d * BEAT;
-          if (ev.bass) {
-            this.tone(f, t, d * 0.95, { type: 'triangle', vol: 0.05, attack: 0.05, out });
-          } else {
-            this.tone(f, t, Math.max(0.6, d * 1.4), { type: 'sine', vol: 0.09, out });       // 오르골 몸통
-            this.tone(f * 2, t, 0.35, { type: 'sine', vol: 0.025, out });                   // 맑은 배음
-          }
-        }
-        loop.idx++;
-        if (loop.idx >= events.length) { loop.idx = 0; loop.cycle++; }
+  handle(msg) {
+    switch (msg.mdj) {
+      case 'music': if (msg.on) this.start(); else this.stop(); break;
+      case 'track': if (this.loop) { this.stop(true); this.start(); } else this.broadcast(); break;
+      case 'next': if (this.loop) this.skip(); break;
+      case 'gesture': if (Store.get('music', false)) this.start(); break;
+      case 'duck': this.duck(msg.down); break;
+      case 'hello': this.broadcast(); break;
+    }
+  },
+
+  playlist() {
+    const sel = Store.get('track', 'all');
+    if (PLAYLISTS[sel]) return PLAYLISTS[sel].ids;
+    return TRACKS[sel] ? [sel] : PLAYLISTS.all.ids;
+  },
+
+  start() {
+    if (this.loop || !Sound.init()) return;
+    const ctx = Sound.ctx;
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0, ctx.currentTime);
+    out.gain.linearRampToValueAtTime(this.ducked ? 0.05 : 0.5, ctx.currentTime + 1.5);
+    out.connect(ctx.destination);
+    const list = this.playlist();
+    const pos = Store.get('trackPos', 0);
+    const loop = { out, list, li: list.length > 1 ? pos % list.length : 0, idx: 0, t0: ctx.currentTime + 0.3 };
+    this.loop = loop;
+    this.begin(loop);
+    loop.timer = setInterval(() => this.pump(loop), 100);
+  },
+
+  begin(loop) {
+    loop.id = loop.list[loop.li];
+    loop.track = TRACKS[loop.id];
+    loop.idx = 0;
+    if (loop.list.length > 1) Store.set('trackPos', loop.li);
+    this.broadcast();
+  },
+
+  pump(loop) {
+    const ctx = Sound.ctx, horizon = ctx.currentTime + 0.4;
+    for (let guard = 0; guard < 500; guard++) {
+      const tr = loop.track, ev = tr.events[loop.idx];
+      if (!ev) { // 곡 끝 → 다음 곡 (한 곡만 선택했으면 반복)
+        loop.t0 += tr.len * tr.beat + 1;
+        loop.li = (loop.li + 1) % loop.list.length;
+        this.begin(loop);
+        continue;
       }
-    }, 100);
-    this.musicLoop = loop;
+      const t = loop.t0 + ev.t * tr.beat;
+      if (t > horizon) break;
+      if (t > ctx.currentTime - 0.05) INSTRUMENTS[tr.inst](ev, t, tr.beat, loop.out);
+      loop.idx++;
+    }
   },
 
-  stopMusic() {
-    const loop = this.musicLoop;
+  skip() {
+    const loop = this.loop;
+    loop.li = (loop.li + 1) % loop.list.length;
+    if (loop.list.length > 1) Store.set('trackPos', loop.li);
+    this.stop(true);
+    this.start();
+  },
+
+  stop(quick = false) {
+    const loop = this.loop;
     if (!loop) return;
     clearInterval(loop.timer);
-    const t = this.ctx.currentTime;
+    const t = Sound.ctx.currentTime;
+    loop.out.gain.cancelScheduledValues(t);
     loop.out.gain.setValueAtTime(loop.out.gain.value, t);
-    loop.out.gain.linearRampToValueAtTime(0, t + 0.6);
+    loop.out.gain.linearRampToValueAtTime(0, t + (quick ? 0.15 : 0.6));
     setTimeout(() => loop.out.disconnect(), 1000);
-    this.musicLoop = null;
+    this.loop = null;
+    this.broadcast();
   },
 
-  // 게임 배경음이 나올 때는 사이트 음악을 줄임
-  duckMusic(down) {
-    const loop = this.musicLoop;
+  // 게임 효과음 배경음(사다리·룰렛)이 나올 때는 줄임
+  duck(down) {
+    this.ducked = down;
+    const loop = this.loop;
     if (!loop) return;
-    const t = this.ctx.currentTime;
+    const t = Sound.ctx.currentTime;
     loop.out.gain.cancelScheduledValues(t);
     loop.out.gain.setValueAtTime(loop.out.gain.value, t);
     loop.out.gain.linearRampToValueAtTime(down ? 0.05 : 0.5, t + 0.5);
   },
-};
 
-// 「고요한 밤」 멜로디 (박 단위: t 시작, d 길이) + 마디마다 낮은 음
-const AMBIENT_SCORE = (() => {
-  const mel = [
-    ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3],
-    ['D5', 2], ['D5', 1], ['B4', 3], ['C5', 2], ['C5', 1], ['G4', 3],
-    ['A4', 2], ['A4', 1], ['C5', 1.5], ['B4', .5], ['A4', 1], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3],
-    ['A4', 2], ['A4', 1], ['C5', 1.5], ['B4', .5], ['A4', 1], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3],
-    ['D5', 2], ['D5', 1], ['F5', 1.5], ['D5', .5], ['B4', 1], ['C5', 3], ['E5', 3],
-    ['C5', 1], ['G4', 1], ['E4', 1], ['G4', 1.5], ['F4', .5], ['D4', 1], ['C4', 6],
-  ];
-  const roots = ['C3', 'C3', 'C3', 'C3', 'G2', 'G2', 'C3', 'C3', 'F2', 'F2', 'C3', 'C3',
-                 'F2', 'F2', 'C3', 'C3', 'G2', 'G2', 'C3', 'C3', 'C3', 'G2', 'C3', 'C3'];
-  const ev = [];
-  let t = 0;
-  for (const [n, d] of mel) { ev.push({ t, n, d }); t += d; }
-  roots.forEach((n, i) => ev.push({ t: i * 3, n, d: 3, bass: true }));
-  return ev.sort((a, b) => a.t - b.t);
-})();
-const AMBIENT_LEN = 24 * 3 + 3; // 24마디 + 쉼
+  state() {
+    const tr = this.loop && this.loop.track;
+    return { playing: !!this.loop, id: this.loop?.id || null, title: tr ? tr.title : '', en: tr ? tr.en : '', composer: tr ? tr.composer : '' };
+  },
+
+  // 현재 곡 정보를 화면(설정 창)에 알림
+  broadcast() {
+    const s = this.state();
+    if (IS_SHELL) {
+      const stage = document.getElementById('stage');
+      try { stage?.contentWindow?.postMessage({ mdj: 'now', ...s }, '*'); } catch {}
+    } else {
+      this.onNow?.(s);
+    }
+  },
+};
 
 const BGM = {
   // 사다리: 통통 튀는 마림바 + 피치카토 베이스 (C장조, 경쾌하게 내려가는 느낌)
@@ -573,7 +759,7 @@ const Decor = {
   mount() {
     if (this.garland) return;
     const g = document.createElement('div');
-    g.className = `season-garland ${PAGE === 'index' ? 'big' : 'slim'}`;
+    g.className = `season-garland ${PAGE === 'home' ? 'big' : 'slim'}`;
     g.setAttribute('aria-hidden', 'true');
     document.body.prepend(g);
     this.garland = g;
@@ -594,7 +780,7 @@ const Decor = {
   // 화면 너비에 맞춰 소나무 가랜드 + 버건디 리본 + 호랑가시 열매를 SVG로 생성
   drawGarland() {
     const w = Math.max(320, document.documentElement.clientWidth);
-    const scale = PAGE === 'index' ? Math.min(1, Math.max(0.62, w / 1300)) : Math.min(0.7, Math.max(0.5, w / 1800));
+    const scale = PAGE === 'home' ? Math.min(1, Math.max(0.62, w / 1300)) : Math.min(0.7, Math.max(0.5, w / 1800));
     const W = w / scale, H = 120;
     let seed = 20261225;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -664,7 +850,7 @@ const Snow = {
     };
     this.resize();
     window.addEventListener('resize', this.resize);
-    const count = innerWidth < 700 ? 26 : PAGE === 'index' ? 70 : 45;
+    const count = innerWidth < 700 ? 26 : PAGE === 'home' ? 70 : 45;
     this.flakes = Array.from({ length: count }, () => this.make(true));
     this.visibility = () => { if (document.hidden) this.pause(); else this.loop(); };
     document.addEventListener('visibilitychange', this.visibility);
@@ -734,20 +920,55 @@ function applyTheme(t) {
   if (t === 'christmas') Decor.mount(); else Decor.unmount();
 }
 
-// ---------- 상단 바 + 소리/장식 설정 ----------
-(function setupShell() {
+// ---------- 셸 (index.html): 페이지를 iframe 으로 띄우고 음악은 여기서 계속 재생 ----------
+const SHELL_PAGES = /^(home|draw|games|ladder|roulette|chess|omok|wordchain|chosung)\.html(\?[\w=&%.-]*)?$/;
+
+function setupShellHost() {
+  const stage = document.getElementById('stage');
+  const target = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    return SHELL_PAGES.test(h) ? h : 'home.html';
+  };
+  stage.src = target();
+  window.addEventListener('message', (e) => {
+    if (e.source !== stage.contentWindow || !e.data || !e.data.mdj) return;
+    const m = e.data;
+    if (m.mdj === 'page') {
+      // 주소창에 현재 페이지 기록 (새로고침·공유해도 같은 페이지)
+      const url = m.path === 'home.html' ? location.pathname + location.search : `#${m.path}`;
+      history.replaceState(null, '', url);
+      document.title = m.title || SITE.name;
+      Music.broadcast();
+      return;
+    }
+    Music.handle(m);
+  });
+  window.addEventListener('hashchange', () => { stage.src = target(); });
+}
+
+// ---------- 상단 바 + 소리/장식 설정 (각 페이지) ----------
+function setupPage() {
+  // 셸 안에 있으면 현재 페이지를 셸에 알림
+  const file = `${PAGE}.html${location.search}`;
+  if (IN_FRAME) {
+    try { window.parent.postMessage({ mdj: 'page', path: file, title: document.title }, '*'); } catch {}
+    window.addEventListener('message', (e) => {
+      if (e.source === window.parent && e.data?.mdj === 'now') Music.onNow?.(e.data);
+    });
+  }
+
   // 하위 페이지: [← 상위 메뉴] [⌂ 메인]  ·  MAISON DE JEU  ·  [소리]
   let right = null;
-  if (PAGE !== 'index') {
+  if (PAGE !== 'home') {
     const header = document.createElement('header');
     header.className = 'site-header';
     header.innerHTML = `<nav class="nav-left" aria-label="페이지 이동"></nav>
-      <a class="brand" href="index.html" title="메인 화면으로">${SITE.name}</a>
+      <a class="brand" href="home.html" title="메인 화면으로">${SITE.name}</a>
       <div class="nav-right"></div>`;
     const left = header.querySelector('.nav-left');
     const back = document.querySelector('.back-link');
     if (back) left.appendChild(back);
-    left.insertAdjacentHTML('beforeend', `<a class="home-link" href="index.html">${ICONS.home}<span>메인</span></a>`);
+    left.insertAdjacentHTML('beforeend', `<a class="home-link" href="home.html">${ICONS.home}<span>메인</span></a>`);
     document.body.prepend(header);
     right = header.querySelector('.nav-right');
   }
@@ -756,14 +977,25 @@ function applyTheme(t) {
   const en = PAGE_EN[PAGE];
   if (en) document.querySelectorAll('.screen h1').forEach((h) => h.insertAdjacentHTML('afterbegin', `<span class="h1-en">${en}</span>`));
 
-  // 소리 · 장식 설정
+  // 소리 · 배경음악 · 장식 설정
+  const trackOptions = [
+    ...Object.entries(PLAYLISTS).map(([k, p]) => `<option value="${k}">${p.title}</option>`),
+    '<option disabled>──────────</option>',
+    ...Object.entries(TRACKS).map(([k, t]) => `<option value="${k}">${t.title} 🔁</option>`),
+  ].join('');
   const ctl = document.createElement('div');
   ctl.className = 'sound-ctl';
   ctl.innerHTML = `<button class="sound-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="소리 및 장식 설정">${ICONS.speaker}</button>
     <div class="sound-panel" role="group" aria-label="소리 및 장식 설정" hidden>
       <p class="panel-title">Settings</p>
       <label class="switch"><input type="checkbox" data-k="sfx"><span class="track"></span><span>효과음</span></label>
-      <label class="switch"><input type="checkbox" data-k="music"><span class="track"></span><span>배경음악 <small>고요한 밤 · 오르골</small></span></label>
+      <label class="switch"><input type="checkbox" data-k="music"><span class="track"></span><span>배경음악</span></label>
+      <div class="music-box">
+        <label class="sr-only" for="trackSel">재생 목록</label>
+        <select id="trackSel" class="track-select">${trackOptions}</select>
+        <div class="now-playing"><span class="np-icon">♪</span><span class="np-text">꺼져 있음</span>
+          <button type="button" class="np-next" aria-label="다음 곡">⏭</button></div>
+      </div>
       <label class="switch"><input type="checkbox" data-k="season"><span class="track"></span><span>크리스마스 장식</span></label>
     </div>`;
   (right || document.body).appendChild(ctl);
@@ -772,12 +1004,25 @@ function applyTheme(t) {
   const btn = ctl.querySelector('.sound-toggle');
   const panel = ctl.querySelector('.sound-panel');
   const boxes = Object.fromEntries([...ctl.querySelectorAll('input')].map((i) => [i.dataset.k, i]));
+  const sel = ctl.querySelector('.track-select');
+  const npText = ctl.querySelector('.np-text');
+  const npNext = ctl.querySelector('.np-next');
+  sel.value = Store.get('track', 'all');
+
   const sync = () => {
     boxes.sfx.checked = Sound.enabled;
     boxes.music.checked = Sound.music;
     boxes.season.checked = document.documentElement.dataset.theme === 'christmas';
     btn.classList.toggle('muted', !Sound.enabled && !Sound.music);
+    npNext.disabled = !Sound.music;
   };
+  Music.onNow = (s) => {
+    npText.innerHTML = s.playing
+      ? `<b>${escapeHtml(s.title)}</b><small>${escapeHtml(s.en)} · ${escapeHtml(s.composer)}</small>`
+      : (Sound.music ? '화면을 한 번 누르면 재생돼요' : '꺼져 있음');
+    btn.classList.toggle('playing', s.playing);
+  };
+  Music.onNow(Music.state());
   sync();
 
   const open = (on) => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); };
@@ -788,13 +1033,19 @@ function applyTheme(t) {
   boxes.sfx.addEventListener('change', () => { Sound.setEnabled(boxes.sfx.checked); if (Sound.enabled) Sound.tick(); sync(); });
   boxes.music.addEventListener('change', () => { Sound.setMusic(boxes.music.checked); sync(); });
   boxes.season.addEventListener('change', () => { applyTheme(boxes.season.checked ? 'christmas' : 'classic'); sync(); });
+  sel.addEventListener('change', () => { Store.set('trackPos', 0); Sound.setTrack(sel.value); });
+  npNext.addEventListener('click', () => Sound.nextTrack());
 
   // 배경음악이 켜져 있으면 첫 클릭/키 입력 때 시작 (브라우저 자동재생 정책)
+  // 셸 안에서는 이미 재생 중이면 그대로 이어집니다.
   if (Sound.music) {
     const kick = () => { Sound.startMusic(); window.removeEventListener('pointerdown', kick); window.removeEventListener('keydown', kick); };
     window.addEventListener('pointerdown', kick);
     window.addEventListener('keydown', kick);
   }
+  if (IN_FRAME) Music.command({ mdj: 'hello' });
 
   if (document.documentElement.dataset.theme === 'christmas') Decor.mount();
-})();
+}
+
+if (IS_SHELL) setupShellHost(); else setupPage();

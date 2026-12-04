@@ -5,46 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MAISON DE JEU</title>
   <meta name="description" content="MAISON DE JEU — Chance · Strategy · Joy. 운명과 실력, 그 사이의 즐거움." />
-  <link rel="stylesheet" href="style.css" />
+  <script>if (window.top !== window) location.replace('home.html'); /* 셸이 겹쳐 열리지 않게 */</script>
+  <style>
+    /* 셸: 각 페이지를 전체 화면 iframe 으로 띄우고, 배경음악은 이 문서에서 계속 재생 */
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #F5EDDB; }
+    #stage { display: block; width: 100%; height: 100vh; height: 100dvh; border: 0; }
+  </style>
 </head>
-<body class="home">
-  <main class="home-wrap">
-    <header class="hero">
-      <p class="edition season-only"><i data-icon="star"></i>CHRISTMAS EDITION<i data-icon="star"></i></p>
-      <p class="edition classic-only"><i data-icon="star"></i>CLASSIC EDITION<i data-icon="star"></i></p>
-      <h1 class="site-title">MAISON DE JEU</h1>
-      <p class="slogan-en">Chance · Strategy · Joy</p>
-      <p class="slogan-ko">운명과 실력, 그 사이의 즐거움.</p>
-    </header>
-
-    <nav class="room-grid" aria-label="메인 메뉴">
-      <a class="room-card fate" href="draw.html">
-        <span class="room-icon"><i data-icon="cards"></i></span>
-        <span class="room-en">THE FATE ROOM</span>
-        <span class="room-title">랜덤 뽑기</span>
-        <span class="room-desc">사다리 타기 · 룰렛</span>
-        <span class="room-sub">오늘의 선택을 운명에 맡겨보세요.</span>
-        <span class="room-foot"><span class="room-count">4개의 추첨 게임</span><span class="room-btn">입장하기 →</span></span>
-      </a>
-      <a class="room-card play" href="games.html">
-        <span class="room-icon"><i data-icon="chess"></i></span>
-        <span class="room-en">THE PLAY ROOM</span>
-        <span class="room-title">게임</span>
-        <span class="room-desc">체스 · 오목 · 끝말잇기 · 초성 퀴즈 · 지뢰찾기</span>
-        <span class="room-sub">당신의 실력과 지혜를 시험하세요.</span>
-        <span class="room-foot"><span class="room-count">5개의 클래식 게임 <small>(지뢰찾기 준비 중)</small></span><span class="room-btn">입장하기 →</span></span>
-      </a>
-    </nav>
-
-    <footer class="home-foot">
-      <div class="gold-rule" aria-hidden="true"><span></span><i data-icon="star"></i><span></span></div>
-      <div class="holly season-only" aria-hidden="true"><i data-icon="holly"></i></div>
-      <p class="merry season-only">Merry Christmas</p>
-      <p class="date season-only">DECEMBER · 2026</p>
-      <p class="date classic-only">EST. MMXXVI</p>
-    </footer>
-  </main>
-
+<body class="shell">
+  <iframe id="stage" title="MAISON DE JEU" allow="autoplay"></iframe>
   <script src="common.js"></script>
 </body>
 </html>
